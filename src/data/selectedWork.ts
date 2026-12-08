@@ -7,6 +7,7 @@ export interface SelectedWorkItem {
   image: string;
   imageAlt: string;
   imageTransform?: string;
+  video?: string;
   href: string;
   verified: boolean;
 }
@@ -22,6 +23,7 @@ export const SELECTED_WORK: SelectedWorkItem[] = [
     image: '/images/work/diarymate-demo.webp',
     imageAlt: 'DiaryMate journaling interface',
     imageTransform: 'translateY(6%) scale(1.18)',
+    video: '/videos/diarymate-intro.mp4',
     href: 'https://dl.acm.org/doi/full/10.1145/3613904.3642693',
     verified: true,
   },
@@ -35,6 +37,7 @@ export const SELECTED_WORK: SelectedWorkItem[] = [
     image: '/images/work/mindfuldiary-demo.webp',
     imageAlt: 'MindfulDiary journaling app screens',
     imageTransform: 'translateY(8%) scale(1.24)',
+    video: '/videos/mindfuldiary-intro.mp4',
     href: 'https://dl.acm.org/doi/full/10.1145/3613904.3642937',
     verified: true,
   },

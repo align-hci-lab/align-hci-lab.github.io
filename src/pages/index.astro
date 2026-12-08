@@ -102,34 +102,76 @@ function formatDate(date: Date): string {
               All publications <span aria-hidden="true">→</span>
             </a>
           </div>
-          <ul class="work-list">
+          <ul class="work-grid">
             {selectedWork.map((work) => (
-              <li class="work-row">
-                <a
-                  href={work.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="work-row__link"
-                >
-                  <div class="work-row__thumb">
-                    <img
-                      src={work.image}
-                      alt={work.imageAlt}
-                      loading="lazy"
-                      style={work.imageTransform ? `--thumb-transform: ${work.imageTransform}` : undefined}
-                    />
-                  </div>
-                  <div class="work-row__body">
-                    <div class="work-row__meta">
-                      <span>{work.venue}</span>
-                      <span> · {work.subtitle}</span>
-                    </div>
-                    <h3 class="work-row__title">
-                      {work.title} <span class="work-row__arrow" aria-hidden="true">↗</span>
+              <li class="work-card">
+                <div class="work-card__media">
+                  {work.video ? (
+                    <>
+                      <button
+                        type="button"
+                        class="work-card__video-trigger"
+                        data-video-trigger
+                        aria-label={`Play ${work.title} introduction video`}
+                      >
+                        <img
+                          src={work.image}
+                          alt={work.imageAlt}
+                          loading="lazy"
+                          style={work.imageTransform ? `--thumb-transform: ${work.imageTransform}` : undefined}
+                        />
+                        <span class="work-card__play-badge" aria-hidden="true">
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path d="M5 3.5L12.5 8L5 12.5V3.5Z" fill="currentColor" />
+                          </svg>
+                        </span>
+                      </button>
+                      <video
+                        class="work-card__video"
+                        hidden
+                        loop
+                        playsinline
+                        controls
+                        preload="none"
+                        aria-label={`${work.title} introduction video`}
+                        data-work-video
+                      >
+                        <source src={work.video} type="video/mp4" />
+                      </video>
+                    </>
+                  ) : (
+                    <a
+                      href={work.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="work-card__thumb-link"
+                    >
+                      <img
+                        src={work.image}
+                        alt={work.imageAlt}
+                        loading="lazy"
+                        style={work.imageTransform ? `--thumb-transform: ${work.imageTransform}` : undefined}
+                      />
+                    </a>
+                  )}
+                </div>
+                <div class="work-card__body">
+                  <a
+                    href={work.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="work-card__title-link"
+                  >
+                    <h3 class="work-card__title">
+                      {work.title} <span class="work-card__arrow" aria-hidden="true">↗</span>
                     </h3>
-                    <p class="work-row__desc">{work.description}</p>
+                  </a>
+                  <div class="work-card__meta">
+                    <span>{work.venue}</span>
+                    <span> · {work.subtitle}</span>
                   </div>
-                </a>
+                  <p class="work-card__desc">{work.description}</p>
+                </div>
               </li>
             ))}
           </ul>
@@ -295,6 +337,28 @@ function formatDate(date: Date): string {
     if (extraNewsList) extraNewsList.hidden = !next;
     if (newsLabelEl) newsLabelEl.textContent = next ? 'Less' : 'More';
     if (newsArrowEl) newsArrowEl.textContent = next ? '▴' : '▾';
+  });
+
+  const videoTriggers = document.querySelectorAll<HTMLButtonElement>('[data-video-trigger]');
+  const workVideos = document.querySelectorAll<HTMLVideoElement>('[data-work-video]');
+
+  videoTriggers.forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      const media = trigger.closest('.work-card__media');
+      const video = media?.querySelector<HTMLVideoElement>('[data-work-video]');
+      if (!video) return;
+
+      workVideos.forEach((other) => {
+        if (other !== video && !other.paused) {
+          other.pause();
+        }
+      });
+
+      trigger.hidden = true;
+      video.hidden = false;
+      video.play().catch(() => {});
+      video.focus();
+    });
   });
 </script>
 
@@ -524,40 +588,43 @@ function formatDate(date: Date): string {
     margin-top: clamp(56px, 8vw, 80px);
   }
 
-  .work-list {
+  .work-grid {
     list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
-  }
-
-  .work-row__link {
     display: grid;
-    gap: var(--space-3);
-    text-decoration: none;
-    align-items: start;
+    grid-template-columns: 1fr;
+    gap: 32px 24px;
   }
 
-  @media (min-width: 600px) {
-    .work-row__link {
-      grid-template-columns: 184px 1fr;
-      gap: var(--space-4);
+  @media (min-width: 640px) {
+    .work-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
-  .work-row__thumb {
+  .work-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .work-card__media {
     width: 100%;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 16 / 9;
     overflow: hidden;
-    border-radius: 3px;
+    border-radius: 10px;
     border: 1px solid transparent;
     background-color: var(--canvas);
+  }
+
+  .work-card__thumb-link {
     display: flex;
+    width: 100%;
+    height: 100%;
     align-items: center;
     justify-content: center;
   }
 
-  .work-row__thumb img {
+  .work-card__thumb-link img {
     width: 100%;
     height: 100%;
     object-fit: contain;
@@ -565,22 +632,77 @@ function formatDate(date: Date): string {
     transition: transform var(--transition-fast);
   }
 
-  .work-row__link:hover .work-row__thumb img {
+  .work-card__thumb-link:hover img,
+  .work-card__video-trigger:hover img {
     transform: var(--thumb-transform, scale(1)) scale(1.02);
   }
 
-  .work-row__body {
+  .work-card__video-trigger {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .work-card__video-trigger img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform: var(--thumb-transform, none);
+    transition: transform var(--transition-fast);
+  }
+
+  .work-card__play-badge {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background-color: rgba(23, 23, 23, 0.76);
+    backdrop-filter: blur(6px);
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+    transition: transform var(--transition-fast), background-color var(--transition-fast);
+  }
+
+  .work-card__video-trigger:hover .work-card__play-badge,
+  .work-card__video-trigger:focus-visible .work-card__play-badge {
+    transform: scale(1.06);
+    background-color: rgba(23, 23, 23, 0.9);
+  }
+
+  .work-card__video-trigger[hidden],
+  .work-card__video[hidden] {
+    display: none;
+  }
+
+  .work-card__video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background-color: var(--canvas);
+  }
+
+  .work-card__body {
+    margin-top: 12px;
     min-width: 0;
   }
 
-  .work-row__meta {
-    font-size: 0.75rem;
-    letter-spacing: 0.04em;
-    color: var(--muted);
+  .work-card__title-link {
+    display: inline-block;
+    text-decoration: none;
   }
 
-  .work-row__title {
-    margin-top: 4px;
+  .work-card__title {
     font-family: var(--font-serif);
     font-size: 1.25rem;
     line-height: 1.25;
@@ -588,18 +710,26 @@ function formatDate(date: Date): string {
     transition: color var(--transition-fast);
   }
 
-  .work-row__arrow {
+  .work-card__arrow {
     font-family: var(--font-sans);
     font-size: 0.875rem;
     color: var(--muted);
+    transition: color var(--transition-fast);
   }
 
-  .work-row__link:hover .work-row__title,
-  .work-row__link:hover .work-row__arrow {
+  .work-card__title-link:hover .work-card__title,
+  .work-card__title-link:hover .work-card__arrow {
     color: var(--accent-text);
   }
 
-  .work-row__desc {
+  .work-card__meta {
+    margin-top: 4px;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .work-card__desc {
     margin-top: 6px;
     font-size: 0.875rem;
     line-height: 1.55;
