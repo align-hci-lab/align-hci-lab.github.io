@@ -1,0 +1,198 @@
+---
+import ShellLayout from '../layouts/ShellLayout.astro';
+import { getVerifiedPeople } from '../data/people';
+
+const people = getVerifiedPeople();
+---
+
+<ShellLayout
+  title="People"
+  description="People at ALIGN Lab, Sungkyunkwan University."
+>
+  <header class="page-header">
+    <h1 class="page-header__title">People</h1>
+  </header>
+
+  <ul class="people-grid">
+    {people.map((person) => (
+      <li class="person">
+        <p class="person__role">{person.role}</p>
+        <h2 class="person__name">
+          {person.name}
+          {person.koreanName && (
+            <span class="person__kr"> ({person.koreanName})</span>
+          )}
+        </h2>
+        <p class="person__bio">{person.bio}</p>
+
+        {person.interests.length > 0 && (
+          <p class="person__interests">
+            {person.interests.join(' · ')}
+          </p>
+        )}
+
+        {person.links && person.links.length > 0 && (
+          <div class="person__links">
+            {person.links.map((link) => {
+              const isExternal = link.href.startsWith('http');
+              return (
+                <a
+                  href={link.href}
+                  class="person__icon-link"
+                  aria-label={`${person.name} — ${link.label}`}
+                  title={link.label}
+                  target={isExternal ? '_blank' : undefined}
+                  rel={isExternal ? 'noopener noreferrer' : undefined}
+                >
+                  {link.kind === 'website' && (
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10" />
+                      <path d="M2 12h20" />
+                      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                    </svg>
+                  )}
+                  {link.kind === 'scholar' && (
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                      <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                    </svg>
+                  )}
+                  {link.kind === 'linkedin' && (
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                      <rect width="4" height="12" x="2" y="9" />
+                      <circle cx="4" cy="4" r="2" />
+                    </svg>
+                  )}
+                  {link.kind === 'email' && (
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="20" height="16" x="2" y="4" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
+                  )}
+                </a>
+              );
+            })}
+          </div>
+        )}
+      </li>
+    ))}
+
+    <!-- Open seat card in the grid -->
+    <li class="person person--open">
+      <p class="person__role">Next Member</p>
+      <h2 class="person__name person__name--open">
+        Could Be You
+      </h2>
+      <p class="person__bio">
+        We are looking for curious Ph.D., Master’s, and undergraduate students
+        to help shape the lab from day one.
+      </p>
+      <div class="person__join-action">
+        <a href="/join" class="action-link">
+          Prospective students <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </li>
+  </ul>
+</ShellLayout>
+
+<style>
+  .page-header {
+    padding-bottom: var(--space-4);
+  }
+
+  .page-header__title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 4.4vw, 2.85rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+
+  .people-grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  @media (min-width: 640px) {
+    .people-grid {
+      grid-template-columns: repeat(auto-fill, minmax(280px, 340px));
+      gap: 40px 44px;
+    }
+  }
+
+  .person {
+    min-width: 0;
+  }
+
+  .person__role {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .person__name {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  .person__name--open {
+    font-style: italic;
+  }
+
+  .person__kr {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .person__bio {
+    margin-top: 7px;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+
+  .person--open .person__bio {
+    color: var(--muted);
+  }
+
+  .person__interests {
+    margin-top: 6px;
+    font-size: 0.78125rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .person__links {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .person__join-action {
+    margin-top: 10px;
+  }
+
+  .person__icon-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    transition: color var(--transition-fast);
+  }
+
+  .person__icon-link:hover {
+    color: var(--accent-text);
+  }
+</style>

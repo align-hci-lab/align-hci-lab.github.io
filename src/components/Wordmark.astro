@@ -1,0 +1,40 @@
+---
+interface Props {
+  href?: string;
+}
+
+const { href = '/' } = Astro.props;
+---
+
+<a href={href} class="wordmark" aria-label="ALIGN Lab">
+  <span class="wordmark__align" aria-hidden="true">align</span><span class="wordmark__lab" aria-hidden="true">lab</span>
+</a>
+
+<style>
+  .wordmark {
+    display: inline-flex;
+    align-items: baseline;
+    font-family: var(--font-wordmark);
+    font-size: clamp(1.75rem, 2.6vw, 2.125rem);
+    color: var(--ink);
+    text-decoration: none;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    user-select: none;
+  }
+
+  .wordmark__align {
+    font-weight: 700;
+  }
+
+  .wordmark__lab {
+    font-weight: 300;
+    font-size: 0.9em;
+    letter-spacing: -0.025em;
+    margin-left: 0.015em;
+  }
+
+  .wordmark:hover {
+    color: var(--ink);
+  }
+</style>

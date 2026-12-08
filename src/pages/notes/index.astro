@@ -1,0 +1,183 @@
+---
+import { getCollection } from 'astro:content';
+import ShellLayout from '../../layouts/ShellLayout.astro';
+
+const notes = (
+  await getCollection('notes', ({ data }) => !data.draft && Boolean(data.date))
+).sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0));
+
+function formatDate(date: Date): string {
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+---
+
+<ShellLayout
+  title="Notes"
+  description="Essays, research notes, and lab updates from ALIGN Lab."
+>
+  <header class="page-header">
+    <h1 class="page-header__title">Notes</h1>
+    <p class="page-header__lead">
+      Essays, research notes, and moments from the lab.
+    </p>
+  </header>
+
+  {notes.length === 0 ? (
+    <section class="empty-state" aria-label="Notes status">
+      <p class="empty-state__title">No published notes yet.</p>
+      <p class="empty-state__body">
+        Notes and essays will be published here as our work develops.
+      </p>
+    </section>
+  ) : (
+    <ul class="notes-index">
+      {notes.map((note) => (
+        <li class="note-row">
+          <a href={`/notes/${note.id}`} class="note-row__link">
+            <div class="note-row__rail">
+              {note.data.date && (
+                <time class="note-row__date" datetime={note.data.date.toISOString()}>
+                  {formatDate(note.data.date)}
+                </time>
+              )}
+              {note.data.readingTime && (
+                <span class="note-row__time">{note.data.readingTime}</span>
+              )}
+            </div>
+            <div class="note-row__main">
+              <h2 class="note-row__title">{note.data.title}</h2>
+              <p class="note-row__summary">{note.data.summary}</p>
+              <div class="note-row__footer">
+                <span>{note.data.authors.join(', ')}</span>
+                {note.data.tags.length > 0 && (
+                  <span> · {note.data.tags.join(' / ')}</span>
+                )}
+              </div>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+</ShellLayout>
+
+<style>
+  .page-header {
+    max-width: 780px;
+    padding-bottom: var(--space-4);
+  }
+
+  .page-header__title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 4.4vw, 2.85rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+
+  .page-header__lead {
+    margin-top: var(--space-2);
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .empty-state {
+    padding: var(--space-5) 0;
+    max-width: 54ch;
+  }
+
+  .empty-state__title {
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    color: var(--ink);
+  }
+
+  .empty-state__body {
+    margin-top: var(--space-2);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  .notes-index {
+    list-style: none;
+    margin-top: var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .note-row__link {
+    display: grid;
+    gap: 8px;
+    text-decoration: none;
+  }
+
+  @media (min-width: 680px) {
+    .note-row__link {
+      grid-template-columns: 132px minmax(0, 620px);
+      gap: var(--space-5);
+      align-items: baseline;
+    }
+  }
+
+  .note-row__rail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    font-size: 0.78125rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 680px) {
+    .note-row__rail {
+      flex-direction: column;
+      gap: 2px;
+    }
+  }
+
+  .note-row__date {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .note-row__time {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .note-row__main {
+    min-width: 0;
+  }
+
+  .note-row__title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.25rem, 2.2vw, 1.45rem);
+    line-height: 1.25;
+    color: var(--ink);
+    transition: color var(--transition-fast);
+  }
+
+  .note-row__link:hover .note-row__title {
+    color: var(--accent-text);
+  }
+
+  .note-row__summary {
+    margin-top: 6px;
+    font-size: 0.9375rem;
+    line-height: 1.58;
+    color: var(--muted);
+  }
+
+  .note-row__footer {
+    margin-top: 8px;
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+</style>

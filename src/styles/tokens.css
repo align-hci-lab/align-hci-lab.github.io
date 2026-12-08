@@ -1,0 +1,37 @@
+:root {
+  /* Color palette — 98% monotone, 2% accent */
+  --canvas: #FFFFFF;
+  --surface: #F7F7F5;
+  --ink: #171717;
+  --muted: #5E5E5B;
+  --rule: #E2E2DD;
+  --accent: #1D4ED8;
+  --accent-text: #1D4ED8; /* Crisp Deep Cobalt, >= 4.5:1 on #FFFFFF */
+
+  /* Typography */
+  --font-sans: 'Inter', 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-wordmark: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Layout & measure */
+  --shell-max: 1140px;
+  --content-max: 760px;
+  --article-max: 680px;
+
+  /* Rhythm */
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 40px;
+  --space-6: 48px;
+  --space-7: 56px;
+  --space-8: 64px;
+  --space-10: 80px;
+  --space-12: 96px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 150ms var(--ease-out);
+}

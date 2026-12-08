@@ -1,0 +1,765 @@
+---
+import { getCollection } from 'astro:content';
+import ShellLayout from '../layouts/ShellLayout.astro';
+import { getVerifiedPublications } from '../data/publications';
+import { getVerifiedNews } from '../data/news';
+import { getSelectedWork } from '../data/selectedWork';
+
+const researchAreas = (await getCollection('research', ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const publishedNotes = (await getCollection('notes', ({ data }) => !data.draft && Boolean(data.date))).sort(
+  (a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0)
+);
+
+const verifiedPublications = getVerifiedPublications();
+const verifiedNews = getVerifiedNews();
+const selectedWork = getSelectedWork();
+const visibleNews = verifiedNews.slice(0, 5);
+const extraNews = verifiedNews.slice(5);
+const showPublicationsOnHome = false;
+const showNotesOnHome = false;
+const showAboutOnHome = false;
+
+function formatOrder(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+function formatDate(date: Date): string {
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }).toUpperCase();
+}
+---
+
+<ShellLayout title="ALIGN Lab">
+  <!-- Hero -->
+  <section class="hero" aria-labelledby="hero-heading">
+    <h1 id="hero-heading" class="hero__title">
+      Aligning<br />
+      technology with<br />
+      <em>human experience</em><span class="hero__dot" aria-hidden="true">.</span>
+    </h1>
+    <p class="hero__lead">
+      We are an <strong>HCI</strong> and <strong>design</strong> research lab at Sungkyunkwan University, exploring how people and intelligent systems{' '}<strong>think</strong>, <strong>work</strong>, and <strong>live</strong> together.
+    </p>
+  </section>
+
+  <!-- Lower 2-column grid: Research + Selected Work (left) & News + Join (right) -->
+  <div class="lower-grid">
+    <div class="lower-grid__main">
+      <section aria-labelledby="research-heading">
+        <div class="section__header">
+          <h2 id="research-heading" class="eyebrow">Research</h2>
+        </div>
+
+        <ol class="research-list">
+          {researchAreas.map((area) => (
+            <li class="research-row">
+              <span class="research-row__num">{formatOrder(area.data.order)}</span>
+              <div class="research-row__body">
+                <h3 class="research-row__title">{area.data.title}</h3>
+                <p class="research-row__question">{area.data.summary}</p>
+                <p class="research-row__themes">
+                  {area.data.themes.join('  |  ')}
+                </p>
+                <div class="research-row__details" hidden data-direction-details>
+                  <p class="research-row__ko" lang="ko">{area.data.subtitleKo}</p>
+                  <p class="research-row__extra">
+                    <span class="research-row__extra-label">Example:</span> {area.data.exampleEn}
+                  </p>
+                  <p class="research-row__extra">
+                    <span class="research-row__extra-label">Methods:</span> {area.data.methods.join(' · ')}
+                  </p>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div class="research-footer">
+          <p class="research-note">
+            Our work is evolving and not limited to these themes.
+          </p>
+          <button
+            type="button"
+            class="section__more section__more--btn"
+            aria-expanded="false"
+            data-toggle-directions
+          >
+            <span data-toggle-label>Show details</span> <span aria-hidden="true" data-toggle-arrow>▾</span>
+          </button>
+        </div>
+      </section>
+
+      {selectedWork.length > 0 && (
+        <section class="work-section" aria-labelledby="selected-work-heading">
+          <div class="section__header section__header--inline">
+            <h2 id="selected-work-heading" class="eyebrow">Selected Work</h2>
+            <a href="/publications" class="action-link">
+              All publications <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          <ul class="work-list">
+            {selectedWork.map((work) => (
+              <li class="work-row">
+                <a
+                  href={work.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="work-row__link"
+                >
+                  <div class="work-row__thumb">
+                    <img
+                      src={work.image}
+                      alt={work.imageAlt}
+                      loading="lazy"
+                      style={work.imageTransform ? `--thumb-transform: ${work.imageTransform}` : undefined}
+                    />
+                  </div>
+                  <div class="work-row__body">
+                    <div class="work-row__meta">
+                      <span>{work.venue}</span>
+                      <span> · {work.subtitle}</span>
+                    </div>
+                    <h3 class="work-row__title">
+                      {work.title} <span class="work-row__arrow" aria-hidden="true">↗</span>
+                    </h3>
+                    <p class="work-row__desc">{work.description}</p>
+                  </div>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+
+    <!-- Right Rail: News + Join -->
+    <aside class="lower-grid__aside" aria-label="News and prospective students">
+      {verifiedNews.length > 0 && (
+        <section class="aside-news" aria-labelledby="news-heading">
+          <div class="section__header">
+            <h2 id="news-heading" class="eyebrow">News</h2>
+          </div>
+          <ul class="news-list">
+            {visibleNews.map((item) => (
+              <li class="news-item">
+                <span class="news-item__date">{item.dateLabel}</span>
+                <p class="news-item__body">
+                  {item.body}
+                </p>
+              </li>
+            ))}
+          </ul>
+          {extraNews.length > 0 && (
+            <>
+              <ul class="news-list news-list--extra" hidden data-extra-news>
+                {extraNews.map((item) => (
+                  <li class="news-item">
+                    <span class="news-item__date">{item.dateLabel}</span>
+                    <p class="news-item__body">
+                      {item.body}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                class="section__more section__more--btn news-more-btn"
+                aria-expanded="false"
+                data-toggle-news
+              >
+                <span data-news-toggle-label>More</span> <span aria-hidden="true" data-news-toggle-arrow>▾</span>
+              </button>
+            </>
+          )}
+        </section>
+      )}
+
+      <section class="aside-join" aria-labelledby="home-join-heading">
+        <div class="section__header">
+          <h2 id="home-join-heading" class="eyebrow">Join the Lab</h2>
+        </div>
+        <p class="aside-join__text">
+          We are looking for curious Ph.D., Master’s, and undergraduate
+          students to help shape the lab from the beginning.
+        </p>
+        <a href="/join" class="action-link aside-join__link">
+          Prospective students <span aria-hidden="true">→</span>
+        </a>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Selected Publications (optional on home) -->
+  {showPublicationsOnHome && verifiedPublications.length > 0 && (
+    <section class="section" aria-labelledby="publications-heading">
+      <div class="section__header">
+        <h2 id="publications-heading" class="eyebrow">Selected Publications</h2>
+        <a href="/publications" class="section__more">
+          View all <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <ul class="pub-list">
+        {verifiedPublications.slice(0, 4).map((pub) => (
+          <li class="pub-item">
+            <div class="pub-item__meta">{pub.venue} · {pub.year}</div>
+            <div class="pub-item__title">{pub.title}</div>
+            <div class="pub-item__authors">{pub.authors.join(', ')}</div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <!-- Notes (optional on home) -->
+  {showNotesOnHome && publishedNotes.length > 0 && (
+    <section class="section" aria-labelledby="notes-heading">
+      <div class="section__header">
+        <h2 id="notes-heading" class="eyebrow">Notes</h2>
+        <a href="/notes" class="section__more">
+          View all <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <ul class="notes-preview">
+        {publishedNotes.slice(0, 3).map((note) => (
+          <li class="notes-preview__item">
+            <a href={`/notes/${note.id}`} class="notes-preview__link">
+              {note.data.date && (
+                <time class="notes-preview__date" datetime={note.data.date.toISOString()}>
+                  {formatDate(note.data.date)}
+                </time>
+              )}
+              <span class="notes-preview__title">{note.data.title}</span>
+              <span class="notes-preview__summary">{note.data.summary}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <!-- About & Join (hidden on home for now; toggle showAboutOnHome to restore) -->
+  {showAboutOnHome && (
+    <section class="section" aria-labelledby="about-heading">
+      <div class="about-grid">
+        <div class="about-grid__label">
+          <h2 id="about-heading" class="eyebrow">About the Lab</h2>
+          <p class="about-grid__sub">Sungkyunkwan University</p>
+        </div>
+        <div class="about-grid__content">
+          <p class="about__text">
+            While AI alignment asks how models can be aligned with human values,
+            we ask how technology can be aligned with how people actually think,
+            feel, and live.
+          </p>
+          <div class="about__links">
+            <a href="/people" class="text-link">People &amp; PI →</a>
+            <a href="/join" class="text-link">Join the lab →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+</ShellLayout>
+
+<script>
+  const toggleBtn = document.querySelector<HTMLButtonElement>('[data-toggle-directions]');
+  const labelEl = toggleBtn?.querySelector<HTMLElement>('[data-toggle-label]');
+  const arrowEl = toggleBtn?.querySelector<HTMLElement>('[data-toggle-arrow]');
+  const details = document.querySelectorAll<HTMLElement>('[data-direction-details]');
+
+  toggleBtn?.addEventListener('click', () => {
+    const expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+    const next = !expanded;
+    toggleBtn.setAttribute('aria-expanded', String(next));
+    details.forEach((el) => {
+      el.hidden = !next;
+    });
+    if (labelEl) labelEl.textContent = next ? 'Less' : 'Show details';
+    if (arrowEl) arrowEl.textContent = next ? '▴' : '▾';
+  });
+
+  const newsToggleBtn = document.querySelector<HTMLButtonElement>('[data-toggle-news]');
+  const newsLabelEl = newsToggleBtn?.querySelector<HTMLElement>('[data-news-toggle-label]');
+  const newsArrowEl = newsToggleBtn?.querySelector<HTMLElement>('[data-news-toggle-arrow]');
+  const extraNewsList = document.querySelector<HTMLElement>('[data-extra-news]');
+
+  newsToggleBtn?.addEventListener('click', () => {
+    const expanded = newsToggleBtn.getAttribute('aria-expanded') === 'true';
+    const next = !expanded;
+    newsToggleBtn.setAttribute('aria-expanded', String(next));
+    if (extraNewsList) extraNewsList.hidden = !next;
+    if (newsLabelEl) newsLabelEl.textContent = next ? 'Less' : 'More';
+    if (newsArrowEl) newsArrowEl.textContent = next ? '▴' : '▾';
+  });
+</script>
+
+<style>
+  .hero {
+    max-width: 740px;
+    padding-top: var(--space-2);
+  }
+
+  .lower-grid {
+    margin-top: clamp(72px, 10vw, 108px);
+    display: grid;
+    gap: clamp(56px, 8vw, 72px);
+  }
+
+  @media (min-width: 920px) {
+    .lower-grid {
+      grid-template-columns: minmax(0, 740px) 248px;
+      justify-content: space-between;
+      align-items: start;
+      gap: 64px;
+    }
+  }
+
+  .lower-grid__main,
+  .lower-grid__aside {
+    min-width: 0;
+  }
+
+  @media (min-width: 720px) {
+    .hero {
+      padding-top: var(--space-4);
+    }
+  }
+
+  .hero__title {
+    font-family: var(--font-serif);
+    font-size: clamp(2.65rem, 6.4vw, 4.4rem);
+    line-height: 1.04;
+    letter-spacing: -0.028em;
+    font-weight: 400;
+    color: var(--ink);
+  }
+
+  .hero__title em {
+    font-style: italic;
+  }
+
+  .hero__dot {
+    color: var(--accent);
+  }
+
+  .hero__lead {
+    margin-top: var(--space-4);
+    max-width: 68ch;
+    font-size: 1.0625rem;
+    line-height: 1.68;
+    color: var(--muted);
+  }
+
+  .hero__lead strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  @media (min-width: 720px) {
+    .hero__lead {
+      font-size: 1.1875rem;
+    }
+  }
+
+  /* Sections — clear chunking via whitespace */
+  .section {
+    margin-top: clamp(64px, 9vw, 96px);
+  }
+
+  .hero + .section {
+    margin-top: clamp(72px, 10vw, 112px);
+  }
+
+  .section__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: 24px;
+  }
+
+  .section__header--inline {
+    justify-content: flex-start;
+    gap: 14px;
+  }
+
+  .section__more {
+    font-size: 0.8125rem;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+  }
+
+  .section__more--btn {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-sans);
+    cursor: pointer;
+  }
+
+  .section__more:hover {
+    color: var(--accent-text);
+  }
+
+  /* Numbered research rows — tight internal grouping, generous inter-item gap */
+  .research-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  @media (min-width: 640px) {
+    .research-list {
+      gap: 32px;
+    }
+  }
+
+  .research-row {
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding: 4px 0;
+  }
+
+  @media (min-width: 640px) {
+    .research-row {
+      grid-template-columns: 52px 1fr;
+    }
+  }
+
+  .research-row__num {
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+
+  .research-row__body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .research-row__title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.3125rem, 2.2vw, 1.5rem);
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  .research-row__question {
+    font-size: 0.9375rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .research-row__themes {
+    margin-top: 4px;
+    font-size: 0.8125rem;
+    color: var(--muted);
+    line-height: 1.55;
+    letter-spacing: 0.01em;
+  }
+
+  .research-row__details {
+    margin-top: 10px;
+    padding-left: 12px;
+    border-left: 1.5px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .research-row__details[hidden] {
+    display: none;
+  }
+
+  .research-row__ko {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .research-row__extra {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .research-row__extra-label {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .research-footer {
+    margin-top: 24px;
+    padding-left: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  @media (min-width: 640px) {
+    .research-footer {
+      padding-left: 68px;
+    }
+  }
+
+  .research-note {
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  /* Selected Work */
+  .work-section {
+    margin-top: clamp(56px, 8vw, 80px);
+  }
+
+  .work-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .work-row__link {
+    display: grid;
+    gap: var(--space-3);
+    text-decoration: none;
+    align-items: start;
+  }
+
+  @media (min-width: 600px) {
+    .work-row__link {
+      grid-template-columns: 184px 1fr;
+      gap: var(--space-4);
+    }
+  }
+
+  .work-row__thumb {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 3px;
+    border: 1px solid transparent;
+    background-color: var(--canvas);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .work-row__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform: var(--thumb-transform, none);
+    transition: transform var(--transition-fast);
+  }
+
+  .work-row__link:hover .work-row__thumb img {
+    transform: var(--thumb-transform, scale(1)) scale(1.02);
+  }
+
+  .work-row__body {
+    min-width: 0;
+  }
+
+  .work-row__meta {
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+
+  .work-row__title {
+    margin-top: 4px;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1.25;
+    color: var(--ink);
+    transition: color var(--transition-fast);
+  }
+
+  .work-row__arrow {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .work-row__link:hover .work-row__title,
+  .work-row__link:hover .work-row__arrow {
+    color: var(--accent-text);
+  }
+
+  .work-row__desc {
+    margin-top: 6px;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  /* Publications preview */
+  .pub-list {
+    list-style: none;
+  }
+
+  .pub-item {
+    padding: 16px 0;
+  }
+
+  .pub-item__meta {
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .pub-item__title {
+    font-family: var(--font-serif);
+    font-size: 1.1875rem;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
+  .pub-item__authors {
+    margin-top: 4px;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  /* Notes preview */
+  .notes-preview {
+    list-style: none;
+  }
+
+  .notes-preview__link {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 0;
+    text-decoration: none;
+  }
+
+  .notes-preview__date {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .notes-preview__title {
+    font-family: var(--font-serif);
+    font-size: 1.3125rem;
+    line-height: 1.3;
+    color: var(--ink);
+    transition: color var(--transition-fast);
+  }
+
+  .notes-preview__link:hover .notes-preview__title {
+    color: var(--accent-text);
+  }
+
+  .notes-preview__summary {
+    font-size: 0.9375rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* News list */
+  .news-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .news-list--extra {
+    margin-top: 16px;
+  }
+
+  .news-list--extra[hidden] {
+    display: none;
+  }
+
+  .news-more-btn {
+    margin-top: 12px;
+  }
+
+  .news-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 4px 0;
+  }
+
+  .news-item__date {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .news-item__body {
+    min-width: 0;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .aside-join {
+    margin-top: var(--space-6);
+  }
+
+  .aside-join__text {
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .aside-join__link {
+    margin-top: 8px;
+  }
+
+  /* About two-column editorial block */
+  .about-grid {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 720px) {
+    .about-grid {
+      grid-template-columns: 220px 1fr;
+      gap: var(--space-6);
+      align-items: start;
+    }
+  }
+
+  .about-grid__sub {
+    margin-top: 6px;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .about__text {
+    max-width: 54ch;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+
+  .about__links {
+    margin-top: var(--space-3);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    font-size: 0.9375rem;
+  }
+</style>
