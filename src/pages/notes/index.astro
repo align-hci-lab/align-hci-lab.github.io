@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import ShellLayout from '../../layouts/ShellLayout.astro';
+import { withBase } from '../../utils/paths';
 
 const notes = (
   await getCollection('notes', ({ data }) => !data.draft && Boolean(data.date))
@@ -37,7 +38,7 @@ function formatDate(date: Date): string {
     <ul class="notes-index">
       {notes.map((note) => (
         <li class="note-row">
-          <a href={`/notes/${note.id}`} class="note-row__link">
+          <a href={withBase(`/notes/${note.id}`)} class="note-row__link">
             <div class="note-row__rail">
               {note.data.date && (
                 <time class="note-row__date" datetime={note.data.date.toISOString()}>

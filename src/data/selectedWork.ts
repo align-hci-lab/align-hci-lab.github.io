@@ -41,6 +41,19 @@ export const SELECTED_WORK: SelectedWorkItem[] = [
     href: 'https://dl.acm.org/doi/full/10.1145/3613904.3642937',
     verified: true,
   },
+  {
+    id: 'mindscope',
+    title: 'MindScope',
+    subtitle: 'Algorithmic stress prediction for self-reflection',
+    venue: 'CHI 2022',
+    description:
+      'A personal informatics system that predicts stress and explains its predictions to prompt self-reflection in a 25-day field study.',
+    image: '/images/work/mindscope-demo.png',
+    imageAlt: 'MindScope stress calendar and explanation screens',
+    video: '/videos/mindscope-intro.mp4',
+    href: 'https://doi.org/10.1145/3491102.3517701',
+    verified: true,
+  },
 ];
 
 export function getSelectedWork(): SelectedWorkItem[] {

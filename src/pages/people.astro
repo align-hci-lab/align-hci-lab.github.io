@@ -1,6 +1,7 @@
 ---
 import ShellLayout from '../layouts/ShellLayout.astro';
 import { getVerifiedPeople } from '../data/people';
+import { withBase } from '../utils/paths';
 
 const people = getVerifiedPeople();
 ---
@@ -89,7 +90,7 @@ const people = getVerifiedPeople();
         to help shape the lab from day one.
       </p>
       <div class="person__join-action">
-        <a href="/join" class="action-link">
+        <a href={withBase('/join')} class="action-link">
           Prospective students <span aria-hidden="true">→</span>
         </a>
       </div>

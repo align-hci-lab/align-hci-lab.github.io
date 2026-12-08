@@ -1,5 +1,6 @@
 ---
 import Wordmark from './Wordmark.astro';
+import { withBase, stripBase } from '../utils/paths';
 
 interface Props {
   currentPath: string;
@@ -8,14 +9,14 @@ interface Props {
 const { currentPath } = Astro.props;
 
 const navItems = [
-  { label: 'About', href: '/', match: (p: string) => p === '/' },
-  { label: 'People', href: '/people', match: (p: string) => p.startsWith('/people') },
-  { label: 'Publications', href: '/publications', match: (p: string) => p.startsWith('/publications') },
-  { label: 'Notes', href: '/notes', match: (p: string) => p.startsWith('/notes') },
-  { label: 'Join us', href: '/join', arrow: true, match: (p: string) => p.startsWith('/join') },
+  { label: 'About', href: withBase('/'), match: (p: string) => p === '/' },
+  { label: 'People', href: withBase('/people'), match: (p: string) => p.startsWith('/people') },
+  { label: 'Publications', href: withBase('/publications'), match: (p: string) => p.startsWith('/publications') },
+  { label: 'Notes', href: withBase('/notes'), match: (p: string) => p.startsWith('/notes') },
+  { label: 'Join us', href: withBase('/join'), arrow: true, match: (p: string) => p.startsWith('/join') },
 ];
 
-const normalizedPath = currentPath.replace(/\/+$/, '') || '/';
+const normalizedPath = stripBase(currentPath).replace(/\/+$/, '') || '/';
 ---
 
 <header class="site-header">
@@ -66,7 +67,7 @@ const normalizedPath = currentPath.replace(/\/+$/, '') || '/';
     <ul class="mobile-drawer__list">
       <li>
         <a
-          href="/"
+          href={withBase('/')}
           class:list={['mobile-drawer__link', { 'is-active': normalizedPath === '/' }]}
           aria-current={normalizedPath === '/' ? 'page' : undefined}
         >
