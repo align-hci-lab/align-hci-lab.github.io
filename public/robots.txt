@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://align-hci-lab.github.io/sitemap-index.xml

@@ -1,0 +1,161 @@
+---
+import ShellLayout from '../layouts/ShellLayout.astro';
+---
+
+<ShellLayout
+  title="Join us"
+  description="Information for prospective Ph.D., Master's, and undergraduate researchers interested in joining ALIGN Lab."
+>
+  <header class="page-header">
+    <h1 class="page-header__title">Join us</h1>
+    <p class="page-header__lead" lang="ko">
+      AI와 에이전트가 일상에 깊이 스며드는 시대에, 사람과 기술이 맺는 관계를
+      탐구할 학생들을 찾고 있습니다.
+    </p>
+  </header>
+
+  <div class="join-sections">
+    <section class="join-block" lang="ko" aria-labelledby="kr-guide">
+      <p class="join-block__intro">
+        우리가 말하는 HCI와 디자인은 단순히 무언가를 만들어 보는 일이 아니라,
+        사람이 실제로 기술을 어떻게 받아들이고 살아가는지에 대한{' '}
+        <strong>경험적·실증적 지식(empirical knowledge)</strong>을 만들어내는
+        일입니다.
+      </p>
+      <ul class="join-list">
+        <li>
+          <strong>AI·에이전트 시대의 본질적인 질문</strong>: 지능형 시스템과
+          에이전트가 보편화될수록 인간의 주도성, 이해, 자기성찰은 어떻게
+          달라지는지 묻고, 그 안에서 사람과 기술이 함께 작동하는 새로운
+          인터랙션의 기준을 탐구합니다.
+        </li>
+        <li>
+          <strong>현장에서 얻는 실증적 지식</strong>: 새로운 인터랙션과 시스템을
+          직접 만들어 보고, 실제 생활과 현장의 맥락에서 인터뷰·관찰·배포 연구를
+          통해 근거 있는 지식을 쌓습니다.
+        </li>
+        <li>
+          <strong>열린 주제와 다양한 배경</strong>: 홈페이지에 적힌 주제에
+          국한되지 않습니다. 컴퓨터공학, 디자인, 인지·사회과학 등 어떤
+          배경이든 스스로 질문을 세우고 글과 논의로 생각을 다듬어가는 과정을
+          즐긴다면 환영합니다.
+        </li>
+      </ul>
+      <p class="join-block__contact">
+        박사·석사·학부연구생 참여에 관심이 있다면{' '}
+        <a href="mailto:twkim24@gmail.com" class="action-link">twkim24@gmail.com</a>으로
+        편하게 연락해 주세요.
+      </p>
+    </section>
+
+    <section class="join-block join-block--en" aria-labelledby="en-guide">
+      <h2 id="en-guide" class="join-block__title">In English</h2>
+      <p class="join-block__intro">
+        As AI and autonomous agents become pervasive, we focus on generating{' '}
+        <strong>empirical knowledge</strong> about how people actually think,
+        decide, and live alongside intelligent systems.
+      </p>
+      <ul class="join-list">
+        <li>
+          <strong>Questions for an agentic era</strong>: Studying how human
+          agency, understanding, and self-reflection shift as systems become more
+          capable and proactive, and articulating principles for human-aligned
+          interaction.
+        </li>
+        <li>
+          <strong>Empirical knowledge from real-world use</strong>: We build
+          new interactions and working systems, then study them through
+          interviews, observation, and field deployments in real contexts.
+        </li>
+        <li>
+          <strong>Open scope &amp; diverse backgrounds</strong>: Our work is
+          never limited to the topics listed on the site. We welcome students
+          from computer science, design, and cognitive or social sciences who
+          enjoy formulating clear questions and writing thoughtfully.
+        </li>
+      </ul>
+      <p class="join-block__contact">
+        If you are interested in joining as a Ph.D., Master’s, or undergraduate
+        researcher, feel free to reach out to Taewan Kim at{' '}
+        <a href="mailto:twkim24@gmail.com" class="action-link">twkim24@gmail.com</a>.
+      </p>
+    </section>
+  </div>
+</ShellLayout>
+
+<style>
+  .page-header {
+    max-width: 660px;
+    padding-bottom: var(--space-3);
+  }
+
+  .page-header__title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 4.4vw, 2.85rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+
+  .page-header__lead {
+    margin-top: var(--space-2);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--ink);
+  }
+
+  .join-sections {
+    margin-top: var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-7);
+    max-width: 660px;
+  }
+
+  .join-block__title {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1.25;
+    margin-bottom: 10px;
+    color: var(--ink);
+  }
+
+  .join-block__intro {
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+
+  .join-block__intro strong {
+    font-weight: 600;
+  }
+
+  .join-list {
+    padding-left: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.9375rem;
+    line-height: 1.66;
+    color: var(--muted);
+  }
+
+  .join-list strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .join-block__contact {
+    margin-top: var(--space-3);
+    font-size: 0.9375rem;
+    line-height: 1.68;
+    color: var(--ink);
+  }
+
+  .join-block--en .join-block__intro,
+  .join-block--en .join-list,
+  .join-block--en .join-block__contact {
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
+</style>

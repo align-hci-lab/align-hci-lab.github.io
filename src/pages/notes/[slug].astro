@@ -1,0 +1,496 @@
+---
+import { getCollection, render } from 'astro:content';
+import ShellLayout from '../../layouts/ShellLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('notes', ({ data }) =>
+    import.meta.env.DEV ? true : !data.draft && Boolean(data.date)
+  );
+
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const h2Headings = headings.filter((h) => h.depth === 2);
+
+function formatDate(date: Date): string {
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+---
+
+<ShellLayout
+  title={entry.data.title}
+  description={entry.data.summary}
+  noindex={entry.data.draft}
+  wide={true}
+>
+  <article class="article-page">
+    <div class="article__top-nav">
+      <a href="/notes" class="back-link">← All notes</a>
+    </div>
+
+    <header class="article__header">
+      <h1 class="article__title">{entry.data.title}</h1>
+      <p class="article__dek">{entry.data.summary}</p>
+      <div class="article__byline">
+        <span class="article__author">{entry.data.authors.join(', ')}</span>
+        <span class="article__submeta">
+          {entry.data.date ? formatDate(entry.data.date) : 'Unpublished draft'}
+          {entry.data.readingTime && ` · ${entry.data.readingTime}`}
+        </span>
+      </div>
+    </header>
+
+    <div class="reader-grid">
+      <!-- Left Rail: Sticky Section Navigation -->
+      <aside class="overview" aria-label="Article sections">
+        {h2Headings.length > 0 && (
+          <nav class="overview__inner" aria-label="Sections">
+            <ul class="overview__list">
+              {h2Headings.map((h, idx) => (
+                <li>
+                  <a
+                    href={`#${h.slug}`}
+                    class:list={['overview__link', { 'is-active': idx === 0 }]}
+                    data-toc-link={h.slug}
+                  >
+                    <span class="overview__dot" aria-hidden="true" />
+                    <span>{h.text}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </aside>
+
+      <!-- Center Column: Dense Editorial Prose -->
+      <div class="article__main">
+        <div class="prose article__body" data-article-body>
+          <Content />
+        </div>
+
+        <footer class="article__footer">
+          <div class="article__footer-inner">
+            <a href="/notes" class="text-link">← Back to all notes</a>
+            {entry.data.tags.length > 0 && (
+              <span class="article__tags">{entry.data.tags.join(' · ')}</span>
+            )}
+          </div>
+        </footer>
+      </div>
+
+      <!-- Right Rail: Tufte Margin Sidenotes -->
+      <aside class="sidenotes" aria-label="Margin notes" data-sidenotes-rail></aside>
+    </div>
+  </article>
+</ShellLayout>
+
+<script>
+  // Active section highlight in left Overview
+  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+  const sectionEls = tocLinks
+    .map((link) => document.getElementById(link.dataset.tocLink ?? ''))
+    .filter((el): el is HTMLElement => Boolean(el));
+
+  if (sectionEls.length > 0) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            tocLinks.forEach((l) => l.classList.toggle('is-active', l.dataset.tocLink === id));
+          }
+        }
+      },
+      { rootMargin: '-15% 0px -70% 0px' }
+    );
+    sectionEls.forEach((el) => observer.observe(el));
+  }
+
+  // Tufte-style right margin sidenotes from inline citations + 참고문헌
+  const articleBody = document.querySelector<HTMLElement>('[data-article-body]');
+  const rail = document.querySelector<HTMLElement>('[data-sidenotes-rail]');
+
+  function buildSidenotes() {
+    if (!articleBody || !rail) return;
+    rail.innerHTML = '';
+
+    const h2s = Array.from(articleBody.querySelectorAll('h2'));
+    const refH2 = h2s.find((h) => /참고문헌|references/i.test(h.textContent ?? ''));
+    const refList = refH2?.nextElementSibling?.tagName === 'UL' ? refH2.nextElementSibling : null;
+    if (!refList) return;
+
+    const refItems = Array.from(refList.querySelectorAll('li'));
+    const refLookup: { key: string; year: string; html: string }[] = refItems.map((li) => {
+      const text = li.textContent ?? '';
+      const surnameMatch = text.match(/^([A-Za-zÀ-ÖØ-öø-ÿ\-']+)/);
+      const yearMatch = text.match(/\((\d{4})/);
+      return {
+        key: (surnameMatch?.[1] ?? '').toLowerCase(),
+        year: yearMatch?.[1] ?? '',
+        html: li.innerHTML,
+      };
+    });
+
+    const citationRegex = /\(([A-Z][A-Za-zÀ-ÖØ-öø-ÿ\-']+(?:\s+(?:&|and)\s+[A-Z][A-Za-zÀ-ÖØ-öø-ÿ\-']+|\s+et\s+al\.)?(?:,\s*[A-Z][A-Za-zÀ-ÖØ-öø-ÿ\-']+)*,\s*\d{4}[a-z]?)\)/g;
+
+    let noteIndex = 0;
+    const placedNotes: { anchor: HTMLElement; num: number; html: string }[] = [];
+
+    const paragraphs = Array.from(articleBody.querySelectorAll('p, li')).filter(
+      (el) => !refList.contains(el)
+    );
+
+    for (const block of paragraphs) {
+      const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+      const textNodes: Text[] = [];
+      let node: Node | null;
+      while ((node = walker.nextNode())) {
+        if (node.textContent && citationRegex.test(node.textContent)) {
+          textNodes.push(node as Text);
+        }
+        citationRegex.lastIndex = 0;
+      }
+
+      for (const textNode of textNodes) {
+        const text = textNode.textContent ?? '';
+        citationRegex.lastIndex = 0;
+        const frag = document.createDocumentFragment();
+        let lastIdx = 0;
+        let match: RegExpExecArray | null;
+
+        while ((match = citationRegex.exec(text)) !== null) {
+          if (match.index > lastIdx) {
+            frag.appendChild(document.createTextNode(text.slice(lastIdx, match.index)));
+          }
+          const fullCite = match[0];
+          const inner = match[1];
+          const firstSurname = inner.split(/[\s,&]/)[0].toLowerCase();
+          const yearMatch = inner.match(/(\d{4})/);
+          const year = yearMatch?.[1] ?? '';
+
+          const matchedRef = refLookup.find(
+            (r) => r.key === firstSurname && r.year === year
+          );
+
+          if (matchedRef) {
+            noteIndex += 1;
+            const span = document.createElement('span');
+            span.className = 'cite-ref';
+            span.textContent = fullCite;
+            const sup = document.createElement('sup');
+            sup.className = 'sidenote-num';
+            sup.textContent = String(noteIndex);
+            span.appendChild(sup);
+            frag.appendChild(span);
+            placedNotes.push({ anchor: sup, num: noteIndex, html: matchedRef.html });
+          } else {
+            frag.appendChild(document.createTextNode(fullCite));
+          }
+          lastIdx = match.index + fullCite.length;
+        }
+
+        if (lastIdx < text.length) {
+          frag.appendChild(document.createTextNode(text.slice(lastIdx)));
+        }
+        textNode.parentNode?.replaceChild(frag, textNode);
+      }
+    }
+
+    function layoutRail() {
+      if (!rail || window.innerWidth < 1120) {
+        if (rail) rail.innerHTML = '';
+        return;
+      }
+      rail.innerHTML = '';
+      const railRect = rail.getBoundingClientRect();
+      let minTop = 0;
+
+      for (const item of placedNotes) {
+        const anchorRect = item.anchor.getBoundingClientRect();
+        const desiredTop = Math.max(minTop, anchorRect.top - railRect.top - 4);
+        const noteEl = document.createElement('div');
+        noteEl.className = 'sidenote';
+        noteEl.style.top = `${desiredTop}px`;
+        noteEl.innerHTML = `<span class="sidenote__num">${item.num}</span><span class="sidenote__text">${item.html}</span>`;
+        rail.appendChild(noteEl);
+        minTop = desiredTop + noteEl.offsetHeight + 14;
+      }
+    }
+
+    layoutRail();
+    window.addEventListener('resize', layoutRail);
+    window.addEventListener('load', layoutRail);
+  }
+
+  buildSidenotes();
+</script>
+
+<style>
+  .article__top-nav {
+    margin-bottom: var(--space-3);
+  }
+
+  .back-link {
+    display: inline-block;
+    font-size: 0.8125rem;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+  }
+
+  .back-link:hover {
+    color: var(--accent-text);
+  }
+
+  /* Centered editorial header above the 3-column grid */
+  .article__header {
+    max-width: 680px;
+    margin: 0 auto var(--space-7);
+    text-align: center;
+  }
+
+  .article__title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 4.5vw, 2.95rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+
+  .article__dek {
+    margin-top: var(--space-2);
+    font-size: 1rem;
+    line-height: 1.58;
+    color: var(--muted);
+  }
+
+  .article__byline {
+    margin-top: var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 0.8125rem;
+  }
+
+  .article__author {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .article__submeta {
+    font-size: 0.78125rem;
+    color: var(--muted);
+  }
+
+  /* 2-col at >= 860px (Left Nav + Body), 3-col at >= 1120px (+ Right Sidenotes) */
+  .reader-grid {
+    display: block;
+  }
+
+  @media (min-width: 860px) {
+    .reader-grid {
+      display: grid;
+      grid-template-columns: 175px minmax(0, 620px);
+      gap: 40px;
+      align-items: start;
+      justify-content: center;
+    }
+  }
+
+  @media (min-width: 1120px) {
+    .reader-grid {
+      grid-template-columns: 175px minmax(0, 620px) 220px;
+      gap: 44px;
+    }
+  }
+
+  /* Left Sticky Section Navigation */
+  .overview {
+    display: none;
+  }
+
+  @media (min-width: 860px) {
+    .overview {
+      display: block;
+      align-self: stretch;
+      padding-top: 6px;
+    }
+
+    .overview__inner {
+      position: sticky;
+      top: var(--space-5);
+    }
+  }
+
+  .overview__list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .overview__link {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+  }
+
+  .overview__dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background-color: var(--ink);
+    flex-shrink: 0;
+    opacity: 0;
+    transform: translateY(-2px);
+    transition: opacity var(--transition-fast);
+  }
+
+  .overview__link:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .overview__link.is-active {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .overview__link.is-active .overview__dot {
+    opacity: 1;
+  }
+
+  /* Center Article */
+  .article__main {
+    max-width: 620px;
+    min-width: 0;
+  }
+
+  .article__body {
+    max-width: 620px;
+    font-size: 0.96875rem;
+    line-height: 1.66;
+  }
+
+  .article__body :global(> * + *) {
+    margin-top: 1em;
+  }
+
+  .article__body :global(h2) {
+    font-size: clamp(1.375rem, 2.2vw, 1.625rem);
+    margin-top: 2em;
+    margin-bottom: 0.45em;
+  }
+
+  .article__body :global(h3) {
+    font-size: 1.03125rem;
+    margin-top: 1.45em;
+    margin-bottom: 0.35em;
+  }
+
+  .article__body :global(blockquote) {
+    margin: 1.4em 0;
+    font-size: 1.08em;
+    line-height: 1.5;
+  }
+
+  .article__body :global(figure) {
+    margin: 1.6em 0;
+  }
+
+  .article__body :global(figure img) {
+    border-radius: 2px;
+  }
+
+  .article__body :global(figcaption) {
+    margin-top: 8px;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .article__body :global(hr) {
+    margin: 1.8em 0;
+  }
+
+  .article__body :global(.sidenote-num) {
+    font-size: 0.7em;
+    color: var(--accent-text);
+    margin-left: 1px;
+    font-weight: 600;
+  }
+
+  .article__footer {
+    margin-top: var(--space-6);
+  }
+
+  .article__footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    font-size: 0.8125rem;
+  }
+
+  .article__tags {
+    color: var(--muted);
+  }
+
+  /* Right Rail: Sidenotes */
+  .sidenotes {
+    display: none;
+  }
+
+  @media (min-width: 1120px) {
+    .sidenotes {
+      display: block;
+      position: relative;
+      min-height: 200px;
+    }
+
+    .sidenotes :global(.sidenote) {
+      position: absolute;
+      left: 0;
+      right: 0;
+      display: flex;
+      gap: 6px;
+      font-size: 0.75rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .sidenotes :global(.sidenote__num) {
+      flex-shrink: 0;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .sidenotes :global(.sidenote__text a) {
+      color: var(--muted);
+      text-decoration: underline;
+      text-decoration-color: var(--rule);
+      word-break: break-all;
+    }
+
+    .sidenotes :global(.sidenote__text a:hover) {
+      color: var(--accent-text);
+    }
+  }
+</style>

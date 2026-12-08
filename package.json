@@ -1,0 +1,31 @@
+{
+  "name": "align-web",
+  "version": "1.0.0",
+  "description": "ALIGN Lab studies how technology can be aligned with human experience, through HCI research and design.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/align-hci-lab/align-web.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/align-hci-lab/align-web/issues"
+  },
+  "homepage": "https://github.com/align-hci-lab/align-web#readme",
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/newsreader": "^5.3.1",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
+    "astro": "^7.4.14"
+  }
+}

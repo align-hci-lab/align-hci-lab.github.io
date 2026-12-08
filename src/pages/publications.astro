@@ -1,0 +1,346 @@
+---
+import ShellLayout from '../layouts/ShellLayout.astro';
+import { getVerifiedPublications } from '../data/publications';
+import { getVerifiedPatents } from '../data/patents';
+
+const publications = getVerifiedPublications();
+const patents = getVerifiedPatents();
+const years = Array.from(new Set(publications.map((p) => p.year))).sort((a, b) => b - a);
+const patentYears = Array.from(new Set(patents.map((p) => p.year))).sort((a, b) => b - a);
+---
+
+<ShellLayout
+  title="Publications"
+  description="Publications from ALIGN Lab and Taewan Kim, organized by year."
+>
+  <header class="page-header">
+    <h1 class="page-header__title">Publications</h1>
+    <div class="page-header__note">
+      <p>
+        <strong>BKCSA - #</strong>:{' '}
+        <a
+          href="https://www.kiise.or.kr/TopConferences/data/BK21%ED%94%8C%EB%9F%AC%EC%8A%A4%EC%82%AC%EC%97%85_CS%EB%B6%84%EC%95%BC_%EC%9A%B0%EC%88%98%EA%B5%AD%EC%A0%9C%ED%95%99%EC%88%A0%EB%8C%80%ED%9A%8C%EB%AA%A9%EB%A1%9D_2018.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-link"
+        >NRF-recognized top-tier CS conference</a>{' '}
+        (Rank 1–4; 4 = highest).
+      </p>
+    </div>
+  </header>
+
+  <div class="pub-years">
+    {years.map((year) => {
+      const items = publications.filter((p) => p.year === year);
+      return (
+        <section class="pub-year" aria-labelledby={`year-${year}`}>
+          <div class="pub-year__rail">
+            <h2 id={`year-${year}`} class="pub-year__heading">{year}</h2>
+          </div>
+
+          <ul class="pub-list">
+            {items.map((pub) => (
+              <li class="pub-entry">
+                <div class="pub-entry__top">
+                  <div class="pub-entry__venue-line">
+                    <span class="pub-entry__venue">{pub.venue}</span>
+                    <span class="pub-entry__format">
+                      · {pub.venueType === 'journal' ? 'Journal' : 'Conference'} · {pub.formatLabel}
+                      {pub.indexLabel && ` · ${pub.indexLabel}`}
+                    </span>
+                  </div>
+                  {(pub.url || pub.pdfUrl || pub.videoUrl) && (
+                    <span class="pub-entry__links">
+                      {pub.url && !pub.url.includes('drive.google.com') && (
+                        <a
+                          href={pub.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="action-link pub-entry__action"
+                        >
+                          Paper ↗
+                        </a>
+                      )}
+                      {(pub.pdfUrl || (pub.url && pub.url.includes('drive.google.com'))) && (
+                        <a
+                          href={pub.pdfUrl ?? pub.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="action-link pub-entry__action"
+                        >
+                          PDF ↗
+                        </a>
+                      )}
+                      {pub.videoUrl && (
+                        <a
+                          href={pub.videoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="action-link pub-entry__action"
+                        >
+                          Video ↗
+                        </a>
+                      )}
+                    </span>
+                  )}
+                </div>
+
+                <h3 class="pub-entry__title">
+                  {pub.url ? (
+                    <a
+                      href={pub.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="pub-entry__link"
+                    >
+                      {pub.title}
+                    </a>
+                  ) : (
+                    pub.title
+                  )}
+                </h3>
+
+                <p class="pub-entry__authors">
+                  {pub.authors.map((author, idx) => (
+                    <>
+                      {idx > 0 && ', '}
+                      <span class:list={[{ 'is-pi': author === 'Taewan Kim' }]}>
+                        {author}
+                      </span>
+                    </>
+                  ))}
+                </p>
+
+                {pub.venueNote && (
+                  <p class="pub-entry__note">{pub.venueNote}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    })}
+  </div>
+
+  {patents.length > 0 && (
+    <section class="patents-section" aria-labelledby="patents-heading">
+      <h2 id="patents-heading" class="patents-section__title">Patents</h2>
+      <div class="pub-years">
+        {patentYears.map((year) => {
+          const items = patents.filter((p) => p.year === year);
+          return (
+            <section class="pub-year" aria-labelledby={`patent-year-${year}`}>
+              <div class="pub-year__rail">
+                <h3 id={`patent-year-${year}`} class="pub-year__heading">{year}</h3>
+              </div>
+              <ul class="pub-list">
+                {items.map((patent) => (
+                  <li class="pub-entry">
+                    <div class="pub-entry__top">
+                      <div class="pub-entry__venue-line">
+                        <span class="pub-entry__venue">{patent.status}</span>
+                        <span class="pub-entry__format">
+                          {patent.jurisdiction && ` · ${patent.jurisdiction}`}
+                          {patent.number && ` · ${patent.number}`}
+                        </span>
+                      </div>
+                      {patent.url && (
+                        <span class="pub-entry__links">
+                          <a
+                            href={patent.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="pub-entry__action"
+                          >
+                            Link ↗
+                          </a>
+                        </span>
+                      )}
+                    </div>
+                    <h4 class="pub-entry__title">{patent.title}</h4>
+                    <p class="pub-entry__authors">
+                      {patent.inventors.map((inv, idx) => (
+                        <>
+                          {idx > 0 && ', '}
+                          <span class:list={[{ 'is-pi': inv === 'Taewan Kim' }]}>
+                            {inv}
+                          </span>
+                        </>
+                      ))}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+    </section>
+  )}
+</ShellLayout>
+
+<style>
+  .page-header {
+    padding-bottom: var(--space-4);
+  }
+
+  .page-header__title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 4.4vw, 2.85rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+
+  .page-header__note {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .page-header__note strong {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .pub-years {
+    margin-top: var(--space-2);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(40px, 6vw, 56px);
+  }
+
+  .pub-year {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  @media (min-width: 720px) {
+    .pub-year {
+      grid-template-columns: 88px 1fr;
+      gap: var(--space-5);
+      align-items: start;
+    }
+  }
+
+  .pub-year__rail {
+    position: relative;
+  }
+
+  @media (min-width: 720px) {
+    .pub-year__rail {
+      position: sticky;
+      top: var(--space-4);
+    }
+  }
+
+  .pub-year__heading {
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .pub-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .pub-entry {
+    min-width: 0;
+  }
+
+  .pub-entry__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 4px 14px;
+    margin-bottom: 3px;
+  }
+
+  .pub-entry__venue-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .pub-entry__venue {
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .pub-entry__format {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .pub-entry__links {
+    display: inline-flex;
+    gap: 10px;
+  }
+
+  .pub-entry__action {
+    font-size: 0.75rem;
+  }
+
+  .pub-entry__title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.0625rem, 1.8vw, 1.1875rem);
+    line-height: 1.28;
+    color: var(--ink);
+  }
+
+  .pub-entry__link {
+    text-decoration: none;
+    color: var(--ink);
+    transition: color var(--transition-fast);
+  }
+
+  .pub-entry__link:hover {
+    color: var(--accent-text);
+  }
+
+  .pub-entry__authors {
+    margin-top: 3px;
+    font-size: 0.84375rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  .pub-entry__authors .is-pi {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .pub-entry__note {
+    margin-top: 2px;
+    font-size: 0.78125rem;
+    line-height: 1.45;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .patents-section {
+    margin-top: clamp(56px, 8vw, 88px);
+  }
+
+  .patents-section__title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.625rem, 3.2vw, 2.125rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-4);
+  }
+</style>
