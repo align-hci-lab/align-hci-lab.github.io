@@ -55,6 +55,19 @@ export const SELECTED_WORK: SelectedWorkItem[] = [
     verified: true,
   },
   {
+    id: 'aqua',
+    title: 'AQUA',
+    subtitle: 'LLM-assisted Q&A articles for research promotion',
+    venue: 'DIS 2024',
+    description:
+      'An authoring tool that helps researchers co-create Q&A-style articles with LLMs to communicate papers beyond static links.',
+    image: '/images/work/aqua-demo.png',
+    imageAlt: 'AQUA Q&A article authoring interface',
+    video: '/videos/aqua-intro.mp4',
+    href: 'https://dl.acm.org/doi/10.1145/3643834.3660705',
+    verified: true,
+  },
+  {
     id: 'mindscope',
     title: 'MindScope',
     subtitle: 'Algorithmic stress prediction for self-reflection',
