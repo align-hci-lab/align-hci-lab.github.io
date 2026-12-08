@@ -4,6 +4,7 @@ import ShellLayout from '../layouts/ShellLayout.astro';
 import { getVerifiedPublications } from '../data/publications';
 import { getVerifiedNews } from '../data/news';
 import { getSelectedWork } from '../data/selectedWork';
+import { withBase } from '../utils/paths';
 
 const researchAreas = (await getCollection('research', ({ data }) => !data.draft)).sort(
   (a, b) => a.data.order - b.data.order
@@ -98,7 +99,7 @@ function formatDate(date: Date): string {
         <section class="work-section" aria-labelledby="selected-work-heading">
           <div class="section__header section__header--inline">
             <h2 id="selected-work-heading" class="eyebrow">Selected Work</h2>
-            <a href="/publications" class="action-link">
+            <a href={withBase('/publications')} class="action-link">
               All publications <span aria-hidden="true">→</span>
             </a>
           </div>
@@ -115,7 +116,7 @@ function formatDate(date: Date): string {
                         aria-label={`Play ${work.title} introduction video`}
                       >
                         <img
-                          src={work.image}
+                          src={withBase(work.image)}
                           alt={work.imageAlt}
                           loading="lazy"
                           style={work.imageTransform ? `--thumb-transform: ${work.imageTransform}` : undefined}
@@ -136,7 +137,7 @@ function formatDate(date: Date): string {
                         aria-label={`${work.title} introduction video`}
                         data-work-video
                       >
-                        <source src={work.video} type="video/mp4" />
+                        <source src={withBase(work.video)} type="video/mp4" />
                       </video>
                     </>
                   ) : (
@@ -147,7 +148,7 @@ function formatDate(date: Date): string {
                       class="work-card__thumb-link"
                     >
                       <img
-                        src={work.image}
+                        src={withBase(work.image)}
                         alt={work.imageAlt}
                         loading="lazy"
                         style={work.imageTransform ? `--thumb-transform: ${work.imageTransform}` : undefined}
@@ -229,7 +230,7 @@ function formatDate(date: Date): string {
           We are looking for curious Ph.D., Master’s, and undergraduate
           students to help shape the lab from the beginning.
         </p>
-        <a href="/join" class="action-link aside-join__link">
+        <a href={withBase('/join')} class="action-link aside-join__link">
           Prospective students <span aria-hidden="true">→</span>
         </a>
       </section>
@@ -241,7 +242,7 @@ function formatDate(date: Date): string {
     <section class="section" aria-labelledby="publications-heading">
       <div class="section__header">
         <h2 id="publications-heading" class="eyebrow">Selected Publications</h2>
-        <a href="/publications" class="section__more">
+        <a href={withBase('/publications')} class="section__more">
           View all <span aria-hidden="true">→</span>
         </a>
       </div>
@@ -262,14 +263,14 @@ function formatDate(date: Date): string {
     <section class="section" aria-labelledby="notes-heading">
       <div class="section__header">
         <h2 id="notes-heading" class="eyebrow">Notes</h2>
-        <a href="/notes" class="section__more">
+        <a href={withBase('/notes')} class="section__more">
           View all <span aria-hidden="true">→</span>
         </a>
       </div>
       <ul class="notes-preview">
         {publishedNotes.slice(0, 3).map((note) => (
           <li class="notes-preview__item">
-            <a href={`/notes/${note.id}`} class="notes-preview__link">
+            <a href={withBase(`/notes/${note.id}`)} class="notes-preview__link">
               {note.data.date && (
                 <time class="notes-preview__date" datetime={note.data.date.toISOString()}>
                   {formatDate(note.data.date)}
@@ -299,8 +300,8 @@ function formatDate(date: Date): string {
             feel, and live.
           </p>
           <div class="about__links">
-            <a href="/people" class="text-link">People &amp; PI →</a>
-            <a href="/join" class="text-link">Join the lab →</a>
+            <a href={withBase('/people')} class="text-link">People &amp; PI →</a>
+            <a href={withBase('/join')} class="text-link">Join the lab →</a>
           </div>
         </div>
       </div>

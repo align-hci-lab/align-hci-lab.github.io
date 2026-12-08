@@ -1,4 +1,6 @@
 ---
+import { withBase } from '../utils/paths';
+
 interface Props {
   href?: string;
 }
@@ -6,7 +8,7 @@ interface Props {
 const { href = '/' } = Astro.props;
 ---
 
-<a href={href} class="wordmark" aria-label="ALIGN Lab">
+<a href={withBase(href)} class="wordmark" aria-label="ALIGN Lab">
   <span class="wordmark__align" aria-hidden="true">align</span><span class="wordmark__lab" aria-hidden="true">lab</span>
 </a>
 

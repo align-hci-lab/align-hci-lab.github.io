@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import ShellLayout from '../../layouts/ShellLayout.astro';
+import { withBase } from '../../utils/paths';
 
 export async function getStaticPaths() {
   const entries = await getCollection('notes', ({ data }) =>
@@ -34,7 +35,7 @@ function formatDate(date: Date): string {
 >
   <article class="article-page">
     <div class="article__top-nav">
-      <a href="/notes" class="back-link">← All notes</a>
+      <a href={withBase('/notes')} class="back-link">← All notes</a>
     </div>
 
     <header class="article__header">
@@ -80,7 +81,7 @@ function formatDate(date: Date): string {
 
         <footer class="article__footer">
           <div class="article__footer-inner">
-            <a href="/notes" class="text-link">← Back to all notes</a>
+            <a href={withBase('/notes')} class="text-link">← Back to all notes</a>
             {entry.data.tags.length > 0 && (
               <span class="article__tags">{entry.data.tags.join(' · ')}</span>
             )}
