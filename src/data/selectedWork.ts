@@ -42,6 +42,19 @@ export const SELECTED_WORK: SelectedWorkItem[] = [
     verified: true,
   },
   {
+    id: 'gloomy',
+    title: 'Gloomy',
+    subtitle: 'A social bot that receives care',
+    venue: 'CHI 2020',
+    description:
+      'A vulnerable social bot that asks for comfort instead of offering it, helping students reframe negative experiences and reduce stigma in a three-week study.',
+    image: '/images/work/gloomy-demo.png',
+    imageAlt: 'Gloomy social bot profile and post interaction screens',
+    video: '/videos/gloomy-intro.mp4',
+    href: 'https://dl.acm.org/doi/abs/10.1145/3313831.3376743',
+    verified: true,
+  },
+  {
     id: 'mindscope',
     title: 'MindScope',
     subtitle: 'Algorithmic stress prediction for self-reflection',
