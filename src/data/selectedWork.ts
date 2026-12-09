@@ -17,7 +17,7 @@ export const SELECTED_WORK: SelectedWorkItem[] = [
     id: 'diarymate',
     title: 'DiaryMate',
     subtitle: 'Writing a diary together with an LLM',
-    venue: 'CHI 2024',
+    venue: 'ACM CHI 2024',
     description:
       'A technology probe investigating how AI sentence suggestions shape perspective-taking and emotional agency.',
     image: '/images/work/diarymate-demo.webp',
@@ -31,7 +31,7 @@ export const SELECTED_WORK: SelectedWorkItem[] = [
     id: 'mindfuldiary',
     title: 'MindfulDiary',
     subtitle: 'LLM journaling for psychiatric patients',
-    venue: 'CHI 2024',
+    venue: 'ACM CHI 2024',
     description:
       'A mobile journaling app co-designed with clinicians to support patients in a four-week hospital field study.',
     image: '/images/work/mindfuldiary-demo.webp',
@@ -45,7 +45,7 @@ export const SELECTED_WORK: SelectedWorkItem[] = [
     id: 'gloomy',
     title: 'Gloomy',
     subtitle: 'A social bot that receives care',
-    venue: 'CHI 2020',
+    venue: 'ACM CHI 2020',
     description:
       'A vulnerable social bot that asks for comfort instead of offering it, helping students reframe negative experiences and reduce stigma in a three-week study.',
     image: '/images/work/gloomy-demo.png',
@@ -58,7 +58,7 @@ export const SELECTED_WORK: SelectedWorkItem[] = [
     id: 'aqua',
     title: 'AQUA',
     subtitle: 'LLM-assisted Q&A articles for research promotion',
-    venue: 'DIS 2024',
+    venue: 'ACM DIS 2024',
     description:
       'An authoring tool that helps researchers co-create Q&A-style articles with LLMs to communicate papers beyond static links.',
     image: '/images/work/aqua-demo.png',
@@ -71,7 +71,7 @@ export const SELECTED_WORK: SelectedWorkItem[] = [
     id: 'mindscope',
     title: 'MindScope',
     subtitle: 'Algorithmic stress prediction for self-reflection',
-    venue: 'CHI 2022',
+    venue: 'ACM CHI 2022',
     description:
       'A personal informatics system that predicts stress and explains its predictions to prompt self-reflection in a 25-day field study.',
     image: '/images/work/mindscope-demo.png',
