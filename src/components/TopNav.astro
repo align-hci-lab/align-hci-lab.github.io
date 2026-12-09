@@ -238,19 +238,19 @@ const normalizedPath = stripBase(currentPath).replace(/\/+$/, '') || '/';
     justify-content: center;
     min-width: 44px;
     min-height: 44px;
-    padding: 0 12px;
+    padding: 0 4px;
     background: transparent;
-    border: 1px solid var(--rule);
-    border-radius: 3px;
+    border: 0;
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 0.875rem;
     font-weight: 500;
     cursor: pointer;
+    transition: color var(--transition-fast);
   }
 
   .menu-toggle:hover {
-    border-color: var(--ink);
+    color: var(--accent-text);
   }
 
   @media (min-width: 720px) {
