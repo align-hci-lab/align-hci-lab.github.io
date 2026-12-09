@@ -108,38 +108,27 @@ function formatDate(date: Date): string {
               <li class="work-card">
                 <div class="work-card__media">
                   {work.video ? (
-                    <>
-                      <button
-                        type="button"
-                        class="work-card__video-trigger"
-                        data-video-trigger
-                        aria-label={`Play ${work.title} introduction video`}
-                      >
-                        <img
-                          src={withBase(work.image)}
-                          alt={work.imageAlt}
-                          loading="lazy"
-                          style={work.imageTransform ? `--thumb-transform: ${work.imageTransform}` : undefined}
-                        />
-                        <span class="work-card__play-badge" aria-hidden="true">
-                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                            <path d="M5 3.5L12.5 8L5 12.5V3.5Z" fill="currentColor" />
-                          </svg>
-                        </span>
-                      </button>
-                      <video
-                        class="work-card__video"
-                        hidden
-                        loop
-                        playsinline
-                        controls
-                        preload="none"
-                        aria-label={`${work.title} introduction video`}
-                        data-work-video
-                      >
-                        <source src={withBase(work.video)} type="video/mp4" />
-                      </video>
-                    </>
+                    <button
+                      type="button"
+                      class="work-card__video-trigger"
+                      data-video-trigger
+                      data-video-src={withBase(work.video)}
+                      data-video-title={work.title}
+                      data-video-meta={`${work.venue} · ${work.subtitle}`}
+                      aria-label={`Play ${work.title} introduction video`}
+                    >
+                      <img
+                        src={withBase(work.image)}
+                        alt={work.imageAlt}
+                        loading="lazy"
+                        style={work.imageTransform ? `--thumb-transform: ${work.imageTransform}` : undefined}
+                      />
+                      <span class="work-card__play-badge" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                          <path d="M5 3.5L12.5 8L5 12.5V3.5Z" fill="currentColor" />
+                        </svg>
+                      </span>
+                    </button>
                   ) : (
                     <a
                       href={work.href}
@@ -307,6 +296,23 @@ function formatDate(date: Date): string {
       </div>
     </section>
   )}
+  <div id="work-video-modal" class="video-modal" role="dialog" aria-modal="true" aria-labelledby="video-modal-title" hidden>
+    <div class="video-modal__backdrop" data-modal-close></div>
+    <div class="video-modal__dialog">
+      <div class="video-modal__header">
+        <div class="video-modal__heading">
+          <h3 id="video-modal-title" class="video-modal__title" data-modal-title></h3>
+          <p class="video-modal__meta" data-modal-meta></p>
+        </div>
+        <button type="button" class="video-modal__close" data-modal-close aria-label="Close video player">
+          Close ×
+        </button>
+      </div>
+      <div class="video-modal__frame">
+        <video class="video-modal__video" controls playsinline loop preload="none" data-modal-video></video>
+      </div>
+    </div>
+  </div>
 </ShellLayout>
 
 <script>
@@ -341,25 +347,49 @@ function formatDate(date: Date): string {
   });
 
   const videoTriggers = document.querySelectorAll<HTMLButtonElement>('[data-video-trigger]');
-  const workVideos = document.querySelectorAll<HTMLVideoElement>('[data-work-video]');
+  const videoModal = document.querySelector<HTMLElement>('#work-video-modal');
+  const modalVideo = videoModal?.querySelector<HTMLVideoElement>('[data-modal-video]');
+  const modalTitle = videoModal?.querySelector<HTMLElement>('[data-modal-title]');
+  const modalMeta = videoModal?.querySelector<HTMLElement>('[data-modal-meta]');
+  const modalClosers = videoModal?.querySelectorAll<HTMLElement>('[data-modal-close]');
+  let lastTrigger: HTMLButtonElement | null = null;
+
+  function closeVideoModal() {
+    if (!videoModal || !modalVideo) return;
+    modalVideo.pause();
+    modalVideo.removeAttribute('src');
+    modalVideo.load();
+    videoModal.hidden = true;
+    document.body.style.overflow = '';
+    lastTrigger?.focus();
+    lastTrigger = null;
+  }
 
   videoTriggers.forEach((trigger) => {
     trigger.addEventListener('click', () => {
-      const media = trigger.closest('.work-card__media');
-      const video = media?.querySelector<HTMLVideoElement>('[data-work-video]');
-      if (!video) return;
+      if (!videoModal || !modalVideo) return;
+      const src = trigger.dataset.videoSrc;
+      if (!src) return;
 
-      workVideos.forEach((other) => {
-        if (other !== video && !other.paused) {
-          other.pause();
-        }
-      });
-
-      trigger.hidden = true;
-      video.hidden = false;
-      video.play().catch(() => {});
-      video.focus();
+      lastTrigger = trigger;
+      if (modalTitle) modalTitle.textContent = trigger.dataset.videoTitle ?? '';
+      if (modalMeta) modalMeta.textContent = trigger.dataset.videoMeta ?? '';
+      modalVideo.src = src;
+      videoModal.hidden = false;
+      document.body.style.overflow = 'hidden';
+      modalVideo.play().catch(() => {});
+      modalVideo.focus();
     });
+  });
+
+  modalClosers?.forEach((el) => {
+    el.addEventListener('click', closeVideoModal);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && videoModal && !videoModal.hidden) {
+      closeVideoModal();
+    }
   });
 </script>
 
@@ -983,5 +1013,95 @@ function formatDate(date: Date): string {
     flex-wrap: wrap;
     gap: var(--space-3);
     font-size: 0.9375rem;
+  }
+
+  /* Video modal */
+  .video-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .video-modal[hidden] {
+    display: none;
+  }
+
+  .video-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.72);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .video-modal__dialog {
+    position: relative;
+    z-index: 1;
+    width: min(92vw, 920px);
+    background: var(--canvas);
+    border-radius: 12px;
+    padding: 16px 18px 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  }
+
+  .video-modal__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+
+  .video-modal__heading {
+    min-width: 0;
+  }
+
+  .video-modal__title {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  .video-modal__meta {
+    margin-top: 2px;
+    font-size: 0.7857rem;
+    color: var(--muted);
+  }
+
+  .video-modal__close {
+    flex: 0 0 auto;
+    padding: 4px 8px;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-sans);
+    font-size: 0.857rem;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color var(--transition-fast);
+  }
+
+  .video-modal__close:hover {
+    color: var(--ink);
+  }
+
+  .video-modal__frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #000000;
+  }
+
+  .video-modal__video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
 </style>
