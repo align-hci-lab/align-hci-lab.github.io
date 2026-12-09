@@ -146,20 +146,20 @@ function formatDate(date: Date): string {
                   )}
                 </div>
                 <div class="work-card__body">
-                  <a
-                    href={work.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="work-card__title-link"
-                  >
-                    <h3 class="work-card__title">
-                      {work.title} <span class="work-card__arrow" aria-hidden="true">↗</span>
-                    </h3>
-                  </a>
-                  <div class="work-card__meta">
-                    <span>{work.venue}</span>
-                    <span> · {work.subtitle}</span>
+                  <div class="work-card__title-row">
+                    <a
+                      href={work.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="work-card__title-link"
+                    >
+                      <h3 class="work-card__title">
+                        {work.title} <span class="work-card__arrow" aria-hidden="true">↗</span>
+                      </h3>
+                    </a>
+                    <span class="work-card__venue">{work.venue}</span>
                   </div>
+                  <div class="work-card__meta">{work.subtitle}</div>
                   <p class="work-card__desc">{work.description}</p>
                 </div>
               </li>
@@ -769,6 +769,13 @@ function formatDate(date: Date): string {
     min-width: 0;
   }
 
+  .work-card__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+  }
+
   .work-card__title-link {
     display: inline-block;
     text-decoration: none;
@@ -795,10 +802,19 @@ function formatDate(date: Date): string {
   }
 
   .work-card__meta {
-    margin-top: 4px;
-    font-size: 0.75rem;
-    letter-spacing: 0.04em;
+    margin-top: 3px;
+    font-size: 0.7857rem;
+    letter-spacing: 0.01em;
     color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .work-card__venue {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ink);
   }
 
   .work-card__desc {
