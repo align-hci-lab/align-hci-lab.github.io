@@ -65,15 +65,6 @@ const normalizedPath = stripBase(currentPath).replace(/\/+$/, '') || '/';
   <!-- Mobile drawer -->
   <nav id="mobile-nav-drawer" class="mobile-drawer" aria-label="Mobile navigation" hidden>
     <ul class="mobile-drawer__list">
-      <li>
-        <a
-          href={withBase('/')}
-          class:list={['mobile-drawer__link', { 'is-active': normalizedPath === '/' }]}
-          aria-current={normalizedPath === '/' ? 'page' : undefined}
-        >
-          Home
-        </a>
-      </li>
       {navItems.map((item) => {
         const isActive = item.match(normalizedPath);
         return (
