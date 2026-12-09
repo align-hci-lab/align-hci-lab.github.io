@@ -66,13 +66,13 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toStri
           </span>
           <span class="site-footer__sep" aria-hidden="true" />
           <img
-            src={withBase('/images/skku-emblem.png')}
-            alt="Sungkyunkwan University emblem"
+            src={withBase('/images/skku-logo.png')}
+            alt="Sungkyunkwan University"
             class="site-footer__skku"
             loading="lazy"
           />
         </div>
-        <p class="site-footer__copy">ALIGN Lab © 2026</p>
+        <p class="site-footer__copy">alignlab@skku © 2026</p>
       </footer>
     </div>
   </body>
@@ -104,19 +104,19 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toStri
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 14px;
-    margin-bottom: 10px;
+    gap: 16px;
+    margin-bottom: 12px;
   }
 
   .site-footer__wordmark {
     display: inline-flex;
     align-items: baseline;
     font-family: var(--font-wordmark);
-    font-size: 1.15rem;
+    font-size: 1.45rem;
     color: var(--ink);
     line-height: 1;
     letter-spacing: -0.04em;
-    opacity: 0.8;
+    opacity: 0.85;
   }
 
   .site-footer__wordmark-align {
@@ -132,15 +132,15 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toStri
 
   .site-footer__sep {
     width: 1px;
-    height: 16px;
+    height: 22px;
     background-color: var(--rule);
   }
 
   .site-footer__skku {
-    width: 24px;
     height: 24px;
+    width: auto;
     object-fit: contain;
-    opacity: 0.8;
+    opacity: 0.85;
   }
 
   .site-footer__copy {
