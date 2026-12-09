@@ -17,8 +17,8 @@ const publishedNotes = (await getCollection('notes', ({ data }) => !data.draft &
 const verifiedPublications = getVerifiedPublications();
 const verifiedNews = getVerifiedNews();
 const selectedWork = getSelectedWork();
-const visibleNews = verifiedNews.slice(0, 5);
-const extraNews = verifiedNews.slice(5);
+const visibleNews = verifiedNews.slice(0, 3);
+const extraNews = verifiedNews.slice(3);
 const showPublicationsOnHome = false;
 const showNotesOnHome = false;
 const showAboutOnHome = false;
@@ -49,10 +49,9 @@ function formatDate(date: Date): string {
     </p>
   </section>
 
-  <!-- Lower 2-column grid: Research + Selected Work (left) & News + Join (right) -->
+  <!-- Lower grid: Research (left) & News + Join (right), then full-width Selected Work -->
   <div class="lower-grid">
-    <div class="lower-grid__main">
-      <section class="research-section" aria-labelledby="research-heading">
+    <section class="research-section" aria-labelledby="research-heading">
         <div class="section__header">
           <h2 id="research-heading" class="eyebrow">Research</h2>
         </div>
@@ -94,80 +93,6 @@ function formatDate(date: Date): string {
           </button>
         </div>
       </section>
-
-      {selectedWork.length > 0 && (
-        <section class="work-section" aria-labelledby="selected-work-heading">
-          <div class="section__header section__header--inline">
-            <h2 id="selected-work-heading" class="eyebrow">Selected Work</h2>
-            <a href={withBase('/publications')} class="action-link">
-              All publications <span aria-hidden="true">→</span>
-            </a>
-          </div>
-          <ul class="work-grid">
-            {selectedWork.map((work) => (
-              <li class="work-card">
-                <div class="work-card__media">
-                  {work.video ? (
-                    <button
-                      type="button"
-                      class="work-card__video-trigger"
-                      data-video-trigger
-                      data-video-src={withBase(work.video)}
-                      data-video-title={work.title}
-                      data-video-meta={`${work.venue} · ${work.subtitle}`}
-                      aria-label={`Play ${work.title} introduction video`}
-                    >
-                      <img
-                        src={withBase(work.image)}
-                        alt={work.imageAlt}
-                        loading="lazy"
-                        style={work.imageTransform ? `--thumb-transform: ${work.imageTransform}` : undefined}
-                      />
-                      <span class="work-card__play-badge" aria-hidden="true">
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                          <path d="M5 3.5L12.5 8L5 12.5V3.5Z" fill="currentColor" />
-                        </svg>
-                      </span>
-                    </button>
-                  ) : (
-                    <a
-                      href={work.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="work-card__thumb-link"
-                    >
-                      <img
-                        src={withBase(work.image)}
-                        alt={work.imageAlt}
-                        loading="lazy"
-                        style={work.imageTransform ? `--thumb-transform: ${work.imageTransform}` : undefined}
-                      />
-                    </a>
-                  )}
-                </div>
-                <div class="work-card__body">
-                  <div class="work-card__title-row">
-                    <a
-                      href={work.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="work-card__title-link"
-                    >
-                      <h3 class="work-card__title">
-                        {work.title} <span class="work-card__arrow" aria-hidden="true">↗</span>
-                      </h3>
-                    </a>
-                    <span class="work-card__venue">{work.venue}</span>
-                  </div>
-                  <div class="work-card__meta">{work.subtitle}</div>
-                  <p class="work-card__desc">{work.description}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-    </div>
 
     <!-- Right Rail: News + Join -->
     <aside class="lower-grid__aside" aria-label="News and prospective students">
@@ -224,6 +149,79 @@ function formatDate(date: Date): string {
         </a>
       </section>
     </aside>
+
+    {selectedWork.length > 0 && (
+      <section class="work-section" aria-labelledby="selected-work-heading">
+        <div class="section__header section__header--inline">
+          <h2 id="selected-work-heading" class="eyebrow">Selected Work</h2>
+          <a href={withBase('/publications')} class="action-link">
+            All publications <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <ul class="work-grid">
+          {selectedWork.map((work) => (
+            <li class="work-card">
+              <div class="work-card__media">
+                {work.video ? (
+                  <button
+                    type="button"
+                    class="work-card__video-trigger"
+                    data-video-trigger
+                    data-video-src={withBase(work.video)}
+                    data-video-title={work.title}
+                    data-video-meta={`${work.venue} · ${work.subtitle}`}
+                    aria-label={`Play ${work.title} introduction video`}
+                  >
+                    <img
+                      src={withBase(work.image)}
+                      alt={work.imageAlt}
+                      loading="lazy"
+                      style={work.imageTransform ? `--thumb-transform: ${work.imageTransform}` : undefined}
+                    />
+                    <span class="work-card__play-badge" aria-hidden="true">
+                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M5 3.5L12.5 8L5 12.5V3.5Z" fill="currentColor" />
+                      </svg>
+                    </span>
+                  </button>
+                ) : (
+                  <a
+                    href={work.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="work-card__thumb-link"
+                  >
+                    <img
+                      src={withBase(work.image)}
+                      alt={work.imageAlt}
+                      loading="lazy"
+                      style={work.imageTransform ? `--thumb-transform: ${work.imageTransform}` : undefined}
+                    />
+                  </a>
+                )}
+              </div>
+              <div class="work-card__body">
+                <div class="work-card__title-row">
+                  <a
+                    href={work.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="work-card__title-link"
+                  >
+                    <h3 class="work-card__title">
+                      {work.title} <span class="work-card__arrow" aria-hidden="true">↗</span>
+                    </h3>
+                  </a>
+                  <span class="work-card__venue">{work.venue}</span>
+                </div>
+                <div class="work-card__meta">{work.subtitle}</div>
+                <p class="work-card__desc">{work.description}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
   </div>
 
   <!-- Selected Publications (optional on home) -->
@@ -410,7 +408,23 @@ function formatDate(date: Date): string {
       grid-template-columns: minmax(0, 740px) 248px;
       justify-content: space-between;
       align-items: start;
-      gap: 72px;
+      gap: 44px 72px;
+    }
+
+    .research-section {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .lower-grid__aside {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .work-section {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      margin-top: 0;
     }
   }
 
@@ -420,16 +434,15 @@ function formatDate(date: Date): string {
       gap: 36px;
     }
 
-    .lower-grid__main,
     .lower-grid__aside {
       display: contents;
     }
 
-    .aside-news {
+    .research-section {
       order: 1;
     }
 
-    .research-section {
+    .aside-news {
       order: 2;
     }
 
