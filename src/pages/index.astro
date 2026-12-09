@@ -52,7 +52,7 @@ function formatDate(date: Date): string {
   <!-- Lower 2-column grid: Research + Selected Work (left) & News + Join (right) -->
   <div class="lower-grid">
     <div class="lower-grid__main">
-      <section aria-labelledby="research-heading">
+      <section class="research-section" aria-labelledby="research-heading">
         <div class="section__header">
           <h2 id="research-heading" class="eyebrow">Research</h2>
         </div>
@@ -381,6 +381,41 @@ function formatDate(date: Date): string {
       justify-content: space-between;
       align-items: start;
       gap: 72px;
+    }
+  }
+
+  @media (max-width: 919px) {
+    .lower-grid {
+      margin-top: clamp(36px, 7vw, 56px);
+      gap: 36px;
+    }
+
+    .lower-grid__main,
+    .lower-grid__aside {
+      display: contents;
+    }
+
+    .aside-news {
+      order: 1;
+    }
+
+    .research-section {
+      order: 2;
+    }
+
+    .work-section {
+      order: 3;
+      margin-top: 0;
+    }
+
+    .aside-join {
+      order: 4;
+      margin-top: 0;
+    }
+
+    .news-list--extra,
+    .news-more-btn {
+      display: none;
     }
   }
 
@@ -741,6 +776,56 @@ function formatDate(date: Date): string {
     font-size: 0.857rem;
     line-height: 1.55;
     color: var(--muted);
+  }
+
+  @media (max-width: 559px) {
+    .section__header {
+      margin-bottom: 14px;
+    }
+
+    .research-list {
+      gap: 20px;
+    }
+
+    .work-grid {
+      gap: 18px;
+    }
+
+    .work-card {
+      display: grid;
+      grid-template-columns: 136px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+
+    .work-card__media {
+      border-radius: 6px;
+    }
+
+    .work-card__play-badge {
+      width: 32px;
+      height: 32px;
+    }
+
+    .work-card__body {
+      margin-top: 0;
+    }
+
+    .work-card__title {
+      font-size: 1rem;
+      line-height: 1.25;
+    }
+
+    .work-card__meta {
+      margin-top: 2px;
+      font-size: 0.714rem;
+    }
+
+    .work-card__desc {
+      margin-top: 4px;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+    }
   }
 
   /* Publications preview */
