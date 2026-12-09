@@ -14,6 +14,7 @@ export interface Person {
   affiliation: string;
   bio: string;
   interests: string[];
+  photo?: string;
   links?: PersonLink[];
   verified: boolean;
 }
@@ -31,6 +32,7 @@ export const PEOPLE: Person[] = [
       'Self-reflection & Well-being',
       'Interactive Systems',
     ],
+    photo: '/images/people/taewan-kim.jpg',
     links: [
       { kind: 'website', label: 'Website', href: 'https://taewankim.io' },
       {
