@@ -140,31 +140,36 @@ const normalizedPath = stripBase(currentPath).replace(/\/+$/, '') || '/';
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 10px;
   }
 
   .site-header__divider {
-    display: none;
+    display: block;
+    width: 1px;
+    height: 22px;
+    background-color: var(--rule);
   }
 
   .site-header__sub {
-    display: none;
+    display: block;
+    font-size: 0.6875rem;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+    color: var(--muted);
   }
 
   @media (min-width: 520px) {
+    .site-header__brand {
+      gap: 14px;
+    }
+
     .site-header__divider {
-      display: block;
-      width: 1px;
       height: 26px;
-      background-color: var(--rule);
     }
 
     .site-header__sub {
-      display: block;
       font-size: 0.75rem;
       line-height: 1.28;
-      letter-spacing: 0.01em;
-      color: var(--muted);
     }
   }
 
