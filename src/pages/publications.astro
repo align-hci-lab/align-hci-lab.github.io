@@ -201,8 +201,13 @@ const patentYears = Array.from(new Set(patents.map((p) => p.year))).sort((a, b) 
     color: var(--muted);
   }
 
-  .page-header__note strong {
+  .page-header__note strong,
+  .page-header__note a {
     font-weight: 500;
+    color: var(--muted);
+  }
+
+  .page-header__note a:hover {
     color: var(--ink);
   }
 
