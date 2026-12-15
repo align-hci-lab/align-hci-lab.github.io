@@ -11,7 +11,7 @@ export const NEWS: NewsItem[] = [
   {
     id: 'dis-2027-ac',
     dateLabel: 'Dec 14, 2026',
-    body: 'Taewan Kim will serve as an Associate Chair (AC) for DIS 2027, Artifacts & Systems subcommittee.',
+    body: 'Taewan will serve as an Associate Chair (AC) for DIS 2027, Artifacts & Systems subcommittee.',
     verified: true,
   },
   {
