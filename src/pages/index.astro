@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import ShellLayout from '../layouts/ShellLayout.astro';
 import { getVerifiedPublications } from '../data/publications';
-import { getVerifiedNews } from '../data/news';
+import { getVerifiedNews, getNewsBodyParts, isExternalHref } from '../data/news';
 import { getSelectedWork } from '../data/selectedWork';
 import { withBase } from '../utils/paths';
 
@@ -102,26 +102,40 @@ function formatDate(date: Date): string {
             <h2 id="news-heading" class="eyebrow">News</h2>
           </div>
           <ul class="news-list">
-            {visibleNews.map((item) => (
-              <li class="news-item">
-                <span class="news-item__date">{item.dateLabel}</span>
-                <p class="news-item__body">
-                  {item.body}
-                </p>
-              </li>
-            ))}
+            {visibleNews.map((item) => {
+              const parts = getNewsBodyParts(item);
+              return (
+                <li class="news-item">
+                  <span class="news-item__date">{item.dateLabel}</span>
+                  <p class="news-item__body">
+                    {parts.linkText && item.href ? (
+                      <>{parts.before}<a href={withBase(item.href)} {...(isExternalHref(item.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{parts.linkText}</a>{parts.after}</>
+                    ) : (
+                      item.body
+                    )}
+                  </p>
+                </li>
+              );
+            })}
           </ul>
           {extraNews.length > 0 && (
             <>
               <ul class="news-list news-list--extra" hidden data-extra-news>
-                {extraNews.map((item) => (
-                  <li class="news-item">
-                    <span class="news-item__date">{item.dateLabel}</span>
-                    <p class="news-item__body">
-                      {item.body}
-                    </p>
-                  </li>
-                ))}
+                {extraNews.map((item) => {
+                  const parts = getNewsBodyParts(item);
+                  return (
+                    <li class="news-item">
+                      <span class="news-item__date">{item.dateLabel}</span>
+                      <p class="news-item__body">
+                        {parts.linkText && item.href ? (
+                          <>{parts.before}<a href={withBase(item.href)} {...(isExternalHref(item.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{parts.linkText}</a>{parts.after}</>
+                        ) : (
+                          item.body
+                        )}
+                      </p>
+                    </li>
+                  );
+                })}
               </ul>
               <button
                 type="button"
