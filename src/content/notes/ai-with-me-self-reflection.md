@@ -18,6 +18,7 @@ coverAlt: DiaryMate 일기 작성 인터페이스
 draft: false
 ---
 
+<p><strong>발표 슬라이드</strong>: <a href="https://www.figma.com/deck/AZ4WHm1DPu2l4xpMjaV38q" target="_blank" rel="noopener">Figma에서 보기</a></p>
 
 ## 1. 연구 배경과 문제의식
 
