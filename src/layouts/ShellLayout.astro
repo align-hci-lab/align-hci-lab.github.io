@@ -52,6 +52,13 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toStri
   <body>
     <a href="#main-content" class="skip-link">Skip to content</a>
 
+    <div class="announce-bar" role="note">
+      <span class="announce-bar__brand" aria-label="ALIGN Lab">
+        <span class="announce-bar__align" aria-hidden="true">align</span><span class="announce-bar__lab" aria-hidden="true">lab</span>
+      </span>
+      <span>is launching in March 2027 · This site is under construction</span>
+    </div>
+
     <TopNav currentPath={Astro.url.pathname} />
 
     <div class="shell">
@@ -79,6 +86,44 @@ const canonicalUrl = Astro.site ? new URL(Astro.url.pathname, Astro.site).toStri
 </html>
 
 <style>
+  .announce-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 20px;
+    background-color: var(--surface);
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--font-wordmark);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .announce-bar__brand {
+    display: inline-flex;
+    align-items: baseline;
+    font-family: var(--font-wordmark);
+    font-size: 0.9375rem;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+  }
+
+  .announce-bar__align {
+    font-weight: 700;
+  }
+
+  .announce-bar__lab {
+    font-weight: 300;
+    font-size: 0.9em;
+    letter-spacing: -0.025em;
+    margin-left: 0.015em;
+  }
+
   .shell {
     max-width: var(--shell-max);
     margin: 0 auto;
