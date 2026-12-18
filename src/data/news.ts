@@ -25,11 +25,11 @@ export const NEWS: NewsItem[] = [
     verified: true,
   },
   {
-    id: 'lab-launch-skku',
-    dateLabel: 'Dec 9, 2026',
-    body: 'Taewan will join Sungkyunkwan University as an incoming Assistant Professor in March 2027, launching ALIGN Lab.',
-    href: '/join',
-    linkLabel: 'Join us',
+    id: 'seminar-ai-with-me',
+    dateLabel: 'Dec 17, 2026',
+    body: 'Invited talk, AI와 함께 알아가는 나, at the KSJCS × Jeju National University year-end seminar.',
+    href: '/notes/ai-with-me-self-reflection/',
+    linkLabel: 'AI와 함께 알아가는 나',
     verified: true,
   },
 ];
