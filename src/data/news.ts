@@ -9,6 +9,14 @@ export interface NewsItem {
 
 export const NEWS: NewsItem[] = [
   {
+    id: 'chi-2027-papers',
+    dateLabel: 'Dec 18, 2026',
+    body: 'Two papers accepted to CHI 2027: one on how youth create AI characters, and one on memory for AI agents in design co-creation.',
+    href: 'https://chi2027.acm.org/',
+    linkLabel: 'CHI 2027',
+    verified: true,
+  },
+  {
     id: 'dis-2027-ac',
     dateLabel: 'Dec 14, 2026',
     body: 'Taewan will serve as an Associate Chair (AC) for DIS 2027, Artifacts & Systems subcommittee.',
