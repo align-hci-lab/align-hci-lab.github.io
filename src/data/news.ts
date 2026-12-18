@@ -17,19 +17,19 @@ export const NEWS: NewsItem[] = [
     verified: true,
   },
   {
-    id: 'dis-2027-ac',
-    dateLabel: 'Dec 14, 2026',
-    body: 'Taewan will serve as an Associate Chair (AC) for DIS 2027, Artifacts & Systems subcommittee.',
-    href: 'https://dis.acm.org/2027/',
-    linkLabel: 'DIS 2027',
-    verified: true,
-  },
-  {
     id: 'seminar-ai-with-me',
     dateLabel: 'Dec 17, 2026',
     body: 'Invited talk, AI와 함께 알아가는 나, at the KSJCS × Jeju National University year-end seminar.',
     href: '/notes/ai-with-me-self-reflection/',
     linkLabel: 'AI와 함께 알아가는 나',
+    verified: true,
+  },
+  {
+    id: 'dis-2027-ac',
+    dateLabel: 'Dec 14, 2026',
+    body: 'Taewan will serve as an Associate Chair (AC) for DIS 2027, Artifacts & Systems subcommittee.',
+    href: 'https://dis.acm.org/2027/',
+    linkLabel: 'DIS 2027',
     verified: true,
   },
 ];
