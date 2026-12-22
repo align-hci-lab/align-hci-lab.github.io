@@ -7,14 +7,119 @@ const publications = getVerifiedPublications();
 const patents = getVerifiedPatents();
 const years = Array.from(new Set(publications.map((p) => p.year))).sort((a, b) => b - a);
 const patentYears = Array.from(new Set(patents.map((p) => p.year))).sort((a, b) => b - a);
+
+interface PublicationTheme {
+  id: string;
+  label: string;
+  blurb: string;
+  paperIds: string[];
+}
+
+const PUBLICATION_THEMES: PublicationTheme[] = [
+  {
+    id: 'human-ai',
+    label: 'Human–AI & LLMs',
+    blurb:
+      'Designing LLMs and intelligent agents for reflection, clinical care, and co-creation while preserving human agency.',
+    paperIds: [
+      'kim-2027-youth-ai-characters',
+      'kim-2027-agent-memory',
+      'kim-2026-scientific-reports',
+      'kim-2024-mindfuldiary',
+      'kim-2024-diarymate',
+      'lim-2024-dis',
+      'kim-2024-heal',
+      'shin-2024-heal',
+      'kim-2023-in2writing',
+      'kim-2022-prediction',
+      'hwang-2021-chiw',
+      'kim-2021-hcik',
+      'kim-2020-chi',
+    ],
+  },
+  {
+    id: 'health-wellbeing',
+    label: 'Health & Wellbeing',
+    blurb:
+      'Supporting psychiatric care, everyday mental health, stress management, and neurodiverse wellbeing in real-world contexts.',
+    paperIds: [
+      'kim-2026-scientific-reports',
+      'kim-2024-mindfuldiary',
+      'kim-2024-diarymate',
+      'kim-2024-jmir',
+      'kim-2024-heal',
+      'kim-2023-in2writing',
+      'lee-2023-bigcomp',
+      'kim-2022-prediction',
+      'ruensuk-2022-chi',
+      'kim-2022-cscw',
+      'kim-2022-vrst',
+      'kim-2021-jmir',
+      'hwang-2021-chiw',
+      'kim-2021-hcik',
+      'kim-2020-chi',
+      'kim-2018-cscww',
+      'kanng-2015-chi',
+    ],
+  },
+  {
+    id: 'vr-inclusive',
+    label: 'VR & Inclusive Systems',
+    blurb:
+      'Using virtual reality and physiological sensing to foster social skills and workplace inclusion for autistic individuals.',
+    paperIds: ['kim-2024-jmir', 'kim-2022-cscw', 'kim-2022-vrst'],
+  },
+  {
+    id: 'design-social',
+    label: 'Design & Social Interaction',
+    blurb:
+      'Exploring collaborative design spaces, physical objects, and communication tools for everyday social life.',
+    paperIds: ['bae-2025-chi', 'kim-2018-adr', 'kim-2017-dis', 'kanng-2015-chi'],
+  },
+];
+
+const pubById = new Map(publications.map((p) => [p.id, p]));
+const themeGroups = PUBLICATION_THEMES.map((theme) => ({
+  ...theme,
+  items: theme.paperIds
+    .map((id) => pubById.get(id))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p))
+    .sort((a, b) => b.year - a.year),
+}));
 ---
 
 <ShellLayout
   title="Publications"
-  description="Publications from ALIGN Lab and Taewan Kim, organized by year."
+  description="Publications from ALIGN Lab and Taewan Kim, organized by year and research theme."
 >
   <header class="page-header">
-    <h1 class="page-header__title">Publications</h1>
+    <div class="page-header__row">
+      <h1 class="page-header__title">Publications</h1>
+      <div class="view-toggle" role="tablist" aria-label="Group publications by">
+        <button
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="pub-view-year"
+          class="view-toggle__btn is-active"
+          data-view-btn="year"
+        >
+          By Year
+        </button>
+        <span class="view-toggle__sep" aria-hidden="true">/</span>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="pub-view-theme"
+          class="view-toggle__btn"
+          data-view-btn="theme"
+        >
+          By Theme
+        </button>
+      </div>
+    </div>
+
     <div class="page-header__note">
       <p>
         <strong>BKCSA - #</strong>:{' '}
@@ -29,7 +134,8 @@ const patentYears = Array.from(new Set(patents.map((p) => p.year))).sort((a, b) 
     </div>
   </header>
 
-  <div class="pub-years">
+  <!-- View 1: By Year -->
+  <div id="pub-view-year" class="pub-years" role="tabpanel" data-view-panel="year">
     {years.map((year) => {
       const items = publications.filter((p) => p.year === year);
       return (
@@ -107,9 +213,14 @@ const patentYears = Array.from(new Set(patents.map((p) => p.year))).sort((a, b) 
                       <span class:list={[{ 'is-pi': author === 'Taewan Kim' }]}>
                         {author}
                       </span>
+                      {pub.correspondingAuthors?.includes(author) && <sup>*</sup>}
                     </>
                   ))}
                 </p>
+
+                {pub.correspondingAuthors && pub.correspondingAuthors.length > 0 && (
+                  <p class="pub-entry__note pub-entry__note--corresponding">* Co-corresponding authors</p>
+                )}
 
                 {pub.venueNote && (
                   <p class="pub-entry__note">{pub.venueNote}</p>
@@ -120,6 +231,121 @@ const patentYears = Array.from(new Set(patents.map((p) => p.year))).sort((a, b) 
         </section>
       );
     })}
+  </div>
+
+  <!-- View 2: By Theme -->
+  <div id="pub-view-theme" class="pub-themes" role="tabpanel" data-view-panel="theme" hidden>
+    <nav class="theme-jump" aria-label="Jump to research theme">
+      <div class="theme-jump__links">
+        {themeGroups.map((group, idx) => (
+          <>
+            {idx > 0 && <span class="theme-jump__sep" aria-hidden="true">·</span>}
+            <a href={`#theme-${group.id}`} class="theme-jump__link" data-theme-jump={group.id}>
+              {group.label} <span class="theme-jump__count">{group.items.length}</span>
+            </a>
+          </>
+        ))}
+      </div>
+      <a href="#top" class="theme-jump__top" data-scroll-top>Top ↑</a>
+    </nav>
+
+    <div class="pub-years pub-years--themes">
+      {themeGroups.map((group) => (
+        <section id={`theme-${group.id}`} class="pub-year pub-year--theme" aria-labelledby={`theme-heading-${group.id}`}>
+          <div class="pub-year__rail">
+            <h2 id={`theme-heading-${group.id}`} class="pub-theme__heading">
+              {group.label} <span class="pub-theme__count">{group.items.length}</span>
+            </h2>
+            <p class="pub-theme__blurb">{group.blurb}</p>
+          </div>
+
+          <ul class="pub-list">
+            {group.items.map((pub) => (
+              <li class="pub-entry">
+                <div class="pub-entry__top">
+                  <div class="pub-entry__venue-line">
+                    <span class="pub-entry__venue">{pub.venue}</span>
+                    <span class="pub-entry__format">
+                      · {pub.venueType === 'journal' ? 'Journal' : 'Conference'} · {pub.formatLabel}
+                      {pub.indexLabel && ` · ${pub.indexLabel}`}
+                    </span>
+                  </div>
+                  {(pub.url || pub.pdfUrl || pub.videoUrl) && (
+                    <span class="pub-entry__links">
+                      {pub.url && !pub.url.includes('drive.google.com') && (
+                        <a
+                          href={pub.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="action-link pub-entry__action"
+                        >
+                          Paper ↗
+                        </a>
+                      )}
+                      {(pub.pdfUrl || (pub.url && pub.url.includes('drive.google.com'))) && (
+                        <a
+                          href={pub.pdfUrl ?? pub.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="action-link pub-entry__action"
+                        >
+                          PDF ↗
+                        </a>
+                      )}
+                      {pub.videoUrl && (
+                        <a
+                          href={pub.videoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="action-link pub-entry__action"
+                        >
+                          Video ↗
+                        </a>
+                      )}
+                    </span>
+                  )}
+                </div>
+
+                <h3 class="pub-entry__title">
+                  {pub.url ? (
+                    <a
+                      href={pub.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="pub-entry__link"
+                    >
+                      {pub.title}
+                    </a>
+                  ) : (
+                    pub.title
+                  )}
+                </h3>
+
+                <p class="pub-entry__authors">
+                  {pub.authors.map((author, idx) => (
+                    <>
+                      {idx > 0 && ', '}
+                      <span class:list={[{ 'is-pi': author === 'Taewan Kim' }]}>
+                        {author}
+                      </span>
+                      {pub.correspondingAuthors?.includes(author) && <sup>*</sup>}
+                    </>
+                  ))}
+                </p>
+
+                {pub.correspondingAuthors && pub.correspondingAuthors.length > 0 && (
+                  <p class="pub-entry__note pub-entry__note--corresponding">* Co-corresponding authors</p>
+                )}
+
+                {pub.venueNote && (
+                  <p class="pub-entry__note">{pub.venueNote}</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
   </div>
 
   {patents.length > 0 && (
@@ -184,11 +410,63 @@ const patentYears = Array.from(new Set(patents.map((p) => p.year))).sort((a, b) 
     padding-bottom: var(--space-4);
   }
 
+  .page-header__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px 24px;
+  }
+
   .page-header__title {
     font-family: var(--font-serif);
     font-size: clamp(2rem, 4.4vw, 2.85rem);
     line-height: 1.1;
     letter-spacing: -0.025em;
+  }
+
+  .view-toggle {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .view-toggle__btn {
+    position: relative;
+    padding: 4px 0;
+    background: transparent;
+    border: 0;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color var(--transition-fast);
+  }
+
+  .view-toggle__btn:hover {
+    color: var(--ink);
+  }
+
+  .view-toggle__btn.is-active {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .view-toggle__btn.is-active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1.5px;
+    background-color: var(--accent);
+  }
+
+  .view-toggle__sep {
+    font-size: 0.8125rem;
+    color: var(--rule);
+    user-select: none;
   }
 
   .page-header__note {
@@ -211,11 +489,89 @@ const patentYears = Array.from(new Set(patents.map((p) => p.year))).sort((a, b) 
     color: var(--ink);
   }
 
+  .pub-years[hidden],
+  .pub-themes[hidden] {
+    display: none;
+  }
+
+  .theme-jump {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px 16px;
+    padding: 12px 0;
+    margin-bottom: clamp(28px, 4vw, 36px);
+    background-color: var(--canvas);
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.8125rem;
+  }
+
+  .theme-jump__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 10px;
+    min-width: 0;
+  }
+
+  .theme-jump__link {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+  }
+
+  .theme-jump__link:hover,
+  .theme-jump__link.is-active {
+    color: var(--accent-text);
+  }
+
+  .theme-jump__link.is-active {
+    font-weight: 500;
+  }
+
+  .theme-jump__count {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .theme-jump__sep {
+    color: var(--rule);
+    user-select: none;
+  }
+
+  .theme-jump__top {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+  }
+
+  .theme-jump__top:hover {
+    color: var(--ink);
+  }
+
   .pub-years {
     margin-top: var(--space-2);
     display: flex;
     flex-direction: column;
     gap: clamp(40px, 6vw, 56px);
+  }
+
+  .pub-years--themes {
+    margin-top: 0;
+    gap: 60px;
+  }
+
+  @media (min-width: 720px) {
+    .pub-years--themes {
+      gap: 68px;
+    }
   }
 
   .pub-year {
@@ -229,16 +585,41 @@ const patentYears = Array.from(new Set(patents.map((p) => p.year))).sort((a, b) 
       gap: var(--space-5);
       align-items: start;
     }
+
+    .pub-year--theme {
+      grid-template-columns: 224px 1fr;
+      gap: clamp(32px, 5vw, 56px);
+    }
+  }
+
+  .pub-year--theme {
+    scroll-margin-top: 104px;
+  }
+
+  @media (min-width: 720px) {
+    .pub-year--theme {
+      scroll-margin-top: 72px;
+    }
   }
 
   .pub-year__rail {
     position: relative;
   }
 
+  @media (max-width: 719px) {
+    .pub-year--theme .pub-year__rail {
+      margin-bottom: 6px;
+    }
+  }
+
   @media (min-width: 720px) {
     .pub-year__rail {
       position: sticky;
       top: var(--space-4);
+    }
+
+    .pub-year--theme .pub-year__rail {
+      top: 68px;
     }
   }
 
@@ -249,6 +630,37 @@ const patentYears = Array.from(new Set(patents.map((p) => p.year))).sort((a, b) 
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
     color: var(--ink);
+  }
+
+  .pub-theme__heading {
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  @media (min-width: 720px) {
+    .pub-theme__heading {
+      font-size: 1.25rem;
+      line-height: 1.22;
+    }
+  }
+
+  .pub-theme__count {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    margin-left: 4px;
+  }
+
+  .pub-theme__blurb {
+    margin-top: 8px;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--muted);
   }
 
   .pub-list {
@@ -337,6 +749,15 @@ const patentYears = Array.from(new Set(patents.map((p) => p.year))).sort((a, b) 
     font-style: italic;
   }
 
+  .pub-entry__note--corresponding {
+    color: var(--ink);
+  }
+
+  .pub-entry__authors sup {
+    color: var(--ink);
+    font-weight: 400;
+  }
+
   .patents-section {
     margin-top: clamp(56px, 8vw, 88px);
   }
@@ -349,3 +770,66 @@ const patentYears = Array.from(new Set(patents.map((p) => p.year))).sort((a, b) 
     margin-bottom: var(--space-4);
   }
 </style>
+
+<script>
+  const viewButtons = document.querySelectorAll<HTMLButtonElement>('[data-view-btn]');
+  const viewPanels = document.querySelectorAll<HTMLElement>('[data-view-panel]');
+  const scrollTopBtn = document.querySelector<HTMLAnchorElement>('[data-scroll-top]');
+  const themeJumpLinks = document.querySelectorAll<HTMLAnchorElement>('[data-theme-jump]');
+  const themeSections = document.querySelectorAll<HTMLElement>('.pub-year--theme');
+
+  function setView(view: string) {
+    viewButtons.forEach((btn) => {
+      const isActive = btn.dataset.viewBtn === view;
+      btn.classList.toggle('is-active', isActive);
+      btn.setAttribute('aria-selected', String(isActive));
+    });
+    viewPanels.forEach((panel) => {
+      panel.hidden = panel.dataset.viewPanel !== view;
+    });
+  }
+
+  viewButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.viewBtn;
+      if (target) setView(target);
+    });
+  });
+
+  scrollTopBtn?.addEventListener('click', (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  const themeJumpNav = document.querySelector<HTMLElement>('.theme-jump');
+
+  themeJumpLinks.forEach((link) => {
+    link.addEventListener('click', (e) => {
+      const id = link.dataset.themeJump;
+      const target = id ? document.getElementById(`theme-${id}`) : null;
+      if (!target) return;
+      e.preventDefault();
+      const barHeight = themeJumpNav ? themeJumpNav.getBoundingClientRect().height : 56;
+      const top = target.getBoundingClientRect().top + window.scrollY - barHeight - 24;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    });
+  });
+
+  if (themeSections.length > 0 && themeJumpLinks.length > 0 && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) {
+          const id = visible[0].target.id.replace('theme-', '');
+          themeJumpLinks.forEach((link) => {
+            link.classList.toggle('is-active', link.dataset.themeJump === id);
+          });
+        }
+      },
+      { rootMargin: '-96px 0px -60% 0px', threshold: 0 }
+    );
+    themeSections.forEach((sec) => observer.observe(sec));
+  }
+</script>

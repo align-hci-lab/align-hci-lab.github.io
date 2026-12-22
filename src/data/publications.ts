@@ -6,6 +6,7 @@ export interface Publication {
   indexLabel?: string;
   title: string;
   authors: string[];
+  correspondingAuthors?: string[];
   venue: string;
   venueNote?: string;
   year: number;
@@ -17,6 +18,46 @@ export interface Publication {
 
 export const PUBLICATIONS: Publication[] = [
   // Journal & Conference Papers
+  {
+    id: 'kim-2027-youth-ai-characters',
+    category: 'paper',
+    venueType: 'conference',
+    formatLabel: 'Full Paper',
+    indexLabel: 'BKCSA - 4',
+    title:
+      'From Another Me to Someone Else’s Companion: How Youth Author Relationships Through AI Characters',
+    authors: [
+      'Sieun Kim',
+      'Junho Myung',
+      'Sohyun Park',
+      'Soohyun Cho',
+      'Taewan Kim',
+      'Hwajung Hong',
+    ],
+    correspondingAuthors: ['Taewan Kim', 'Hwajung Hong'],
+    venue: 'CHI 2027 (to appear)',
+    year: 2027,
+    verified: true,
+  },
+  {
+    id: 'kim-2027-agent-memory',
+    category: 'paper',
+    venueType: 'conference',
+    formatLabel: 'Full Paper',
+    indexLabel: 'BKCSA - 4',
+    title:
+      'Remember Me, But Not Like That: Exploring User Expectations of Agent Memory in Design Collaboration Across Sessions',
+    authors: [
+      'Hyunseung Lim',
+      'Sunmyeong Lee',
+      'Kihoon Son',
+      'Taewan Kim',
+      'Hwajung Hong',
+    ],
+    venue: 'CHI 2027 (to appear)',
+    year: 2027,
+    verified: true,
+  },
   {
     id: 'kim-2026-scientific-reports',
     category: 'paper',
@@ -70,6 +111,7 @@ export const PUBLICATIONS: Publication[] = [
       'Chanmo Yang',
       'Young-Ho Kim',
     ],
+    correspondingAuthors: ['Chanmo Yang', 'Young-Ho Kim'],
     venue: 'CHI 2024',
     year: 2024,
     url: 'https://dl.acm.org/doi/full/10.1145/3613904.3642937',
