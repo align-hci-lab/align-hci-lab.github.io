@@ -17,8 +17,7 @@ const publishedNotes = (await getCollection('notes', ({ data }) => !data.draft &
 const verifiedPublications = getVerifiedPublications();
 const verifiedNews = getVerifiedNews();
 const selectedWork = getSelectedWork();
-const visibleNews = verifiedNews.slice(0, 3);
-const extraNews = verifiedNews.slice(3);
+const NEWS_VISIBLE = 5;
 const showPublicationsOnHome = false;
 const showNotesOnHome = false;
 const showAboutOnHome = false;
@@ -47,10 +46,50 @@ function formatDate(date: Date): string {
     <p class="hero__lead">
       We are an <strong>HCI</strong> and <strong>design</strong> research lab at <strong>Sungkyunkwan University</strong>, exploring how people and intelligent systems{' '}<strong>think</strong>, <strong>work</strong>, and <strong>live</strong> together.
     </p>
+    <a href={withBase('/join')} class="action-link hero__recruit">
+      We’re recruiting students <span aria-hidden="true">→</span>
+    </a>
   </section>
 
-  <!-- Lower grid: Research (left) & News + Join (right), then full-width Selected Work -->
+  <!-- Lower grid: News, Research, Selected Work, one column -->
   <div class="lower-grid">
+    <!-- News: right under the hero. Older items fold behind "More". -->
+    {verifiedNews.length > 0 && (
+      <section class="news-section" aria-labelledby="news-heading">
+        <div class="section__header">
+          <h2 id="news-heading" class="eyebrow">News</h2>
+        </div>
+        <ul class="news-list">
+          {verifiedNews.map((item, index) => {
+            const parts = getNewsBodyParts(item);
+            const isExtra = index >= NEWS_VISIBLE;
+            return (
+              <li class="news-item" hidden={isExtra} data-extra-news={isExtra ? '' : undefined}>
+                <span class="news-item__date">{item.dateLabel}</span>
+                <p class="news-item__body">
+                  {parts.linkText && item.href ? (
+                    <>{parts.before}<a href={withBase(item.href)} {...(isExternalHref(item.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{parts.linkText}</a>{parts.after}</>
+                  ) : (
+                    item.body
+                  )}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+        {verifiedNews.length > NEWS_VISIBLE && (
+          <button
+            type="button"
+            class="section__more section__more--btn news-more-btn"
+            aria-expanded="false"
+            data-toggle-news
+          >
+            <span data-news-toggle-label>More news</span> <span aria-hidden="true" data-news-toggle-arrow>▾</span>
+          </button>
+        )}
+      </section>
+    )}
+
     <section class="research-section" aria-labelledby="research-heading">
         <div class="section__header">
           <h2 id="research-heading" class="eyebrow">Research</h2>
@@ -93,76 +132,6 @@ function formatDate(date: Date): string {
           </button>
         </div>
       </section>
-
-    <!-- Right Rail: News + Join -->
-    <aside class="lower-grid__aside" aria-label="News and prospective students">
-      {verifiedNews.length > 0 && (
-        <section class="aside-news" aria-labelledby="news-heading">
-          <div class="section__header">
-            <h2 id="news-heading" class="eyebrow">News</h2>
-          </div>
-          <ul class="news-list">
-            {visibleNews.map((item) => {
-              const parts = getNewsBodyParts(item);
-              return (
-                <li class="news-item">
-                  <span class="news-item__date">{item.dateLabel}</span>
-                  <p class="news-item__body">
-                    {parts.linkText && item.href ? (
-                      <>{parts.before}<a href={withBase(item.href)} {...(isExternalHref(item.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{parts.linkText}</a>{parts.after}</>
-                    ) : (
-                      item.body
-                    )}
-                  </p>
-                </li>
-              );
-            })}
-          </ul>
-          {extraNews.length > 0 && (
-            <>
-              <ul class="news-list news-list--extra" hidden data-extra-news>
-                {extraNews.map((item) => {
-                  const parts = getNewsBodyParts(item);
-                  return (
-                    <li class="news-item">
-                      <span class="news-item__date">{item.dateLabel}</span>
-                      <p class="news-item__body">
-                        {parts.linkText && item.href ? (
-                          <>{parts.before}<a href={withBase(item.href)} {...(isExternalHref(item.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{parts.linkText}</a>{parts.after}</>
-                        ) : (
-                          item.body
-                        )}
-                      </p>
-                    </li>
-                  );
-                })}
-              </ul>
-              <button
-                type="button"
-                class="section__more section__more--btn news-more-btn"
-                aria-expanded="false"
-                data-toggle-news
-              >
-                <span data-news-toggle-label>More</span> <span aria-hidden="true" data-news-toggle-arrow>▾</span>
-              </button>
-            </>
-          )}
-        </section>
-      )}
-
-      <section class="aside-join" aria-labelledby="home-join-heading">
-        <div class="section__header">
-          <h2 id="home-join-heading" class="eyebrow">Join the Lab</h2>
-        </div>
-        <p class="aside-join__text">
-          We are looking for curious Ph.D., Master’s, and undergraduate
-          students to help shape the lab from the beginning.
-        </p>
-        <a href={withBase('/join')} class="action-link aside-join__link">
-          Prospective students <span aria-hidden="true">→</span>
-        </a>
-      </section>
-    </aside>
 
     {selectedWork.length > 0 && (
       <section class="work-section" aria-labelledby="selected-work-heading">
@@ -347,14 +316,16 @@ function formatDate(date: Date): string {
   const newsToggleBtn = document.querySelector<HTMLButtonElement>('[data-toggle-news]');
   const newsLabelEl = newsToggleBtn?.querySelector<HTMLElement>('[data-news-toggle-label]');
   const newsArrowEl = newsToggleBtn?.querySelector<HTMLElement>('[data-news-toggle-arrow]');
-  const extraNewsList = document.querySelector<HTMLElement>('[data-extra-news]');
+  const extraNewsItems = document.querySelectorAll<HTMLElement>('[data-extra-news]');
 
   newsToggleBtn?.addEventListener('click', () => {
     const expanded = newsToggleBtn.getAttribute('aria-expanded') === 'true';
     const next = !expanded;
     newsToggleBtn.setAttribute('aria-expanded', String(next));
-    if (extraNewsList) extraNewsList.hidden = !next;
-    if (newsLabelEl) newsLabelEl.textContent = next ? 'Less' : 'More';
+    extraNewsItems.forEach((el) => {
+      el.hidden = !next;
+    });
+    if (newsLabelEl) newsLabelEl.textContent = next ? 'Less' : 'More news';
     if (newsArrowEl) newsArrowEl.textContent = next ? '▴' : '▾';
   });
 
@@ -412,33 +383,18 @@ function formatDate(date: Date): string {
   }
 
   .lower-grid {
-    margin-top: clamp(64px, 9vw, 96px);
+    margin-top: clamp(40px, 6vw, 64px);
     display: grid;
     gap: clamp(56px, 8vw, 72px);
   }
 
   @media (min-width: 920px) {
     .lower-grid {
-      grid-template-columns: minmax(0, 1fr) 288px;
-      justify-content: space-between;
-      align-items: start;
-      gap: 44px 48px;
+      gap: 44px;
     }
 
     .research-section {
-      grid-column: 1;
-      grid-row: 1;
-    }
-
-    .lower-grid__aside {
-      grid-column: 2;
-      grid-row: 1;
-    }
-
-    .work-section {
-      grid-column: 1 / -1;
-      grid-row: 2;
-      margin-top: 0;
+      margin-top: 20px;
     }
   }
 
@@ -448,11 +404,7 @@ function formatDate(date: Date): string {
       gap: 36px;
     }
 
-    .lower-grid__aside {
-      display: contents;
-    }
-
-    .aside-news {
+    .news-section {
       order: 1;
     }
 
@@ -464,21 +416,6 @@ function formatDate(date: Date): string {
       order: 3;
       margin-top: 0;
     }
-
-    .aside-join {
-      order: 4;
-      margin-top: 0;
-    }
-
-    .news-list--extra,
-    .news-more-btn {
-      display: none;
-    }
-  }
-
-  .lower-grid__main,
-  .lower-grid__aside {
-    min-width: 0;
   }
 
   @media (min-width: 720px) {
@@ -515,6 +452,11 @@ function formatDate(date: Date): string {
   .hero__lead strong {
     font-weight: 600;
     color: var(--ink);
+  }
+
+  .hero__recruit {
+    margin-top: var(--space-2);
+    font-size: 0.9375rem;
   }
 
   @media (min-width: 720px) {
@@ -964,37 +906,30 @@ function formatDate(date: Date): string {
     line-height: 1.5;
   }
 
-  /* News list */
+  /* News — date column beside the text, spacing instead of rules */
+  .news-section {
+    min-width: 0;
+  }
+
   .news-list {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 16px;
-  }
-
-  .news-list--extra {
-    margin-top: 16px;
-  }
-
-  .news-list--extra[hidden] {
-    display: none;
-  }
-
-  .news-more-btn {
-    margin-top: 12px;
+    gap: 14px;
   }
 
   .news-item {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 4px 0;
+    display: grid;
+    gap: 4px;
+  }
+
+  .news-item[hidden] {
+    display: none;
   }
 
   .news-item__date {
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
     color: var(--muted);
   }
 
@@ -1002,23 +937,29 @@ function formatDate(date: Date): string {
     min-width: 0;
     font-size: 0.9375rem;
     line-height: 1.65;
-    color: var(--muted);
+    color: var(--ink);
   }
 
-  @media (min-width: 920px) {
-    .aside-join {
-      margin-top: var(--space-6);
+  .news-item__body a {
+    font-weight: 500;
+    text-underline-offset: 4px;
+  }
+
+  .news-item__body a:hover {
+    color: var(--accent-text);
+  }
+
+  @media (min-width: 640px) {
+    .news-item {
+      grid-template-columns: 128px minmax(0, 1fr);
+      align-items: baseline;
+      gap: var(--space-2);
     }
   }
 
-  .aside-join__text {
-    font-size: 0.9375rem;
-    line-height: 1.65;
-    color: var(--muted);
-  }
-
-  .aside-join__link {
-    margin-top: 8px;
+  .news-more-btn {
+    margin-top: 10px;
+    padding: 8px 0;
   }
 
   /* About two-column editorial block */

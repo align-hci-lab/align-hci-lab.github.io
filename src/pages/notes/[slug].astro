@@ -389,6 +389,11 @@ function formatDate(date: Date): string {
     line-height: 1.66;
   }
 
+  /* Long reference URLs must wrap on narrow screens */
+  .article__body :global(a) {
+    overflow-wrap: anywhere;
+  }
+
   .article__body :global(> * + *) {
     margin-top: 1em;
   }

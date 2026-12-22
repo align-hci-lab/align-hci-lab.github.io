@@ -19,7 +19,7 @@ export const NEWS: NewsItem[] = [
   {
     id: 'seminar-ai-with-me',
     dateLabel: 'Dec 17, 2026',
-    body: 'Invited talk, AI와 함께 알아가는 나, at the KSJCS × Jeju National University year-end seminar.',
+    body: 'Taewan gave an invited talk, AI와 함께 알아가는 나, at the KSJCS × Jeju National University year-end seminar.',
     href: '/notes/ai-with-me-self-reflection/',
     linkLabel: 'AI와 함께 알아가는 나',
     verified: true,
@@ -30,6 +30,14 @@ export const NEWS: NewsItem[] = [
     body: 'Taewan will serve as an Associate Chair (AC) for DIS 2027, Artifacts & Systems subcommittee.',
     href: 'https://dis.acm.org/2027/',
     linkLabel: 'DIS 2027',
+    verified: true,
+  },
+  {
+    id: 'lab-launch-skku',
+    dateLabel: 'Sep 1, 2026',
+    body: 'Taewan will start as an Assistant Professor at Sungkyunkwan University in March 2027, launching ALIGN Lab. The lab and this website are under construction until then.',
+    href: '/join/',
+    linkLabel: 'ALIGN Lab',
     verified: true,
   },
 ];
