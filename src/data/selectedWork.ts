@@ -4,15 +4,37 @@ export interface SelectedWorkItem {
   subtitle: string;
   venue: string;
   description: string;
-  image: string;
+  /** Set when the paper has no public URL yet. */
+  publicationId?: string;
+  image?: string;
   imageAlt: string;
   imageTransform?: string;
   video?: string;
-  href: string;
+  href?: string;
   verified: boolean;
 }
 
 export const SELECTED_WORK: SelectedWorkItem[] = [
+  {
+    id: 'youth-ai-characters',
+    publicationId: 'kim-2027-youth-ai-characters',
+    title: 'AI Characters',
+    subtitle: 'How youth author relationships through AI characters',
+    venue: 'ACM CHI 2027',
+    description: '',
+    imageAlt: '',
+    verified: true,
+  },
+  {
+    id: 'agent-memory',
+    publicationId: 'kim-2027-agent-memory',
+    title: 'Agent Memory',
+    subtitle: 'User expectations of agent memory in design collaboration',
+    venue: 'ACM CHI 2027',
+    description: '',
+    imageAlt: '',
+    verified: true,
+  },
   {
     id: 'diarymate',
     title: 'DiaryMate',
@@ -52,32 +74,6 @@ export const SELECTED_WORK: SelectedWorkItem[] = [
     imageAlt: 'Gloomy social bot profile and post interaction screens',
     video: '/videos/gloomy-intro.mp4',
     href: 'https://dl.acm.org/doi/abs/10.1145/3313831.3376743',
-    verified: true,
-  },
-  {
-    id: 'aqua',
-    title: 'AQUA',
-    subtitle: 'LLM-assisted Q&A articles for research promotion',
-    venue: 'ACM DIS 2024',
-    description:
-      'An authoring tool that helps researchers co-create Q&A-style articles with LLMs to communicate papers beyond static links.',
-    image: '/images/work/aqua-demo.png',
-    imageAlt: 'AQUA Q&A article authoring interface',
-    video: '/videos/aqua-intro.mp4',
-    href: 'https://dl.acm.org/doi/10.1145/3643834.3660705',
-    verified: true,
-  },
-  {
-    id: 'mindscope',
-    title: 'MindScope',
-    subtitle: 'Algorithmic stress prediction for self-reflection',
-    venue: 'ACM CHI 2022',
-    description:
-      'A personal informatics system that predicts stress and explains its predictions to prompt self-reflection in a 25-day field study.',
-    image: '/images/work/mindscope-demo.png',
-    imageAlt: 'MindScope stress calendar and explanation screens',
-    video: '/videos/mindscope-intro.mp4',
-    href: 'https://doi.org/10.1145/3491102.3517701',
     verified: true,
   },
 ];

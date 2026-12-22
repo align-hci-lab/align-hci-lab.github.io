@@ -16,7 +16,12 @@ const publishedNotes = (await getCollection('notes', ({ data }) => !data.draft &
 
 const verifiedPublications = getVerifiedPublications();
 const verifiedNews = getVerifiedNews();
-const selectedWork = getSelectedWork();
+const selectedWork = getSelectedWork().map((work) => ({
+  ...work,
+  paper: verifiedPublications.find((pub) =>
+    work.publicationId ? pub.id === work.publicationId : pub.url === work.href
+  ),
+}));
 const NEWS_VISIBLE = 5;
 const showPublicationsOnHome = false;
 const showNotesOnHome = false;
@@ -144,6 +149,10 @@ function formatDate(date: Date): string {
         <ul class="work-grid">
           {selectedWork.map((work) => (
             <li class="work-card">
+              <p class="work-card__meta">
+                <span class="work-card__year">{work.venue.match(/\d{4}/)?.[0]}</span>
+                <span class="work-card__venue">{work.venue.replace(/^ACM\s+|\s*\d{4}$/g, '')}</span>
+              </p>
               <div class="work-card__media">
                 {work.video ? (
                   <button
@@ -156,7 +165,7 @@ function formatDate(date: Date): string {
                     aria-label={`Play ${work.title} introduction video`}
                   >
                     <img
-                      src={withBase(work.image)}
+                      src={withBase(work.image ?? '')}
                       alt={work.imageAlt}
                       loading="lazy"
                       style={work.imageTransform ? `--thumb-transform: ${work.imageTransform}` : undefined}
@@ -167,6 +176,11 @@ function formatDate(date: Date): string {
                       </svg>
                     </span>
                   </button>
+                ) : !work.image ? (
+                  <span class="work-card__placeholder">
+                    <span class="work-card__logo" aria-hidden="true"><strong>align</strong>lab</span>
+                    <span class="work-card__pending">To appear</span>
+                  </span>
                 ) : (
                   <a
                     href={work.href}
@@ -175,7 +189,7 @@ function formatDate(date: Date): string {
                     class="work-card__thumb-link"
                   >
                     <img
-                      src={withBase(work.image)}
+                      src={withBase(work.image ?? '')}
                       alt={work.imageAlt}
                       loading="lazy"
                       style={work.imageTransform ? `--thumb-transform: ${work.imageTransform}` : undefined}
@@ -184,21 +198,22 @@ function formatDate(date: Date): string {
                 )}
               </div>
               <div class="work-card__body">
-                <div class="work-card__title-row">
-                  <a
-                    href={work.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="work-card__title-link"
-                  >
-                    <h3 class="work-card__title">
-                      {work.title} <span class="work-card__arrow" aria-hidden="true">↗</span>
-                    </h3>
-                  </a>
-                  <span class="work-card__venue">{work.venue}</span>
-                </div>
-                <div class="work-card__meta">{work.subtitle}</div>
-                <p class="work-card__desc">{work.description}</p>
+                <h3 class="work-card__title">
+                  {work.href ? (
+                    <a href={work.href} target="_blank" rel="noopener noreferrer" class="work-card__title-link">
+                      {work.paper?.title ?? work.title}
+                    </a>
+                  ) : (
+                    work.paper?.title ?? work.title
+                  )}
+                </h3>
+                {work.paper && (
+                  <p class="work-card__authors">
+                    {work.paper.authors.map((author, idx) => (
+                      <>{idx > 0 && ', '}{author === 'Taewan Kim' ? <strong>{author}</strong> : author}{work.paper?.correspondingAuthors?.includes(author) && <sup>*</sup>}</>
+                    ))}
+                  </p>
+                )}
               </div>
             </li>
           ))}
@@ -402,7 +417,7 @@ function formatDate(date: Date): string {
     .news-section {
       grid-column: 2;
       grid-row: 1;
-      padding-top: var(--space-4);
+      margin-top: -16px;
     }
 
     .research-section,
@@ -653,27 +668,32 @@ function formatDate(date: Date): string {
   /* Selected Work */
   .work-grid {
     list-style: none;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 28px 20px;
-  }
-
-  @media (min-width: 560px) {
-    .work-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 720px) {
-    .work-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
   }
 
   .work-card {
+    display: grid;
+    grid-template-columns: 72px 144px minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: start;
+    min-width: 0;
+  }
+
+  .work-card__meta {
     display: flex;
     flex-direction: column;
-    min-width: 0;
+    gap: 2px;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .work-card__venue {
+    font-weight: 600;
+    color: var(--ink);
   }
 
   .work-card__media {
@@ -761,64 +781,68 @@ function formatDate(date: Date): string {
     background-color: var(--canvas);
   }
 
+  .work-card__placeholder {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--surface);
+    font-size: 0.6875rem;
+    line-height: 1;
+    color: var(--muted);
+  }
+
+  /* Same wordmark as the footer, softened */
+  .work-card__logo {
+    font-family: var(--font-wordmark);
+    font-size: 1.125rem;
+    font-weight: 300;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+    opacity: 0.25;
+  }
+
+  .work-card__pending {
+    opacity: 0.65;
+  }
+
+  .work-card__logo strong {
+    font-weight: 700;
+  }
+
   .work-card__body {
-    margin-top: 12px;
     min-width: 0;
   }
 
-  .work-card__title-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 8px;
+  .work-card__title {
+    max-width: 70ch;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1.35;
+    color: var(--ink);
   }
 
   .work-card__title-link {
-    display: inline-block;
     text-decoration: none;
   }
 
-  .work-card__title {
-    font-family: var(--font-serif);
-    font-size: 1.0714rem;
-    line-height: 1.25;
-    color: var(--ink);
-    transition: color var(--transition-fast);
-  }
-
-  .work-card__arrow {
-    font-family: var(--font-sans);
-    font-size: 0.875rem;
-    color: var(--muted);
-    transition: color var(--transition-fast);
-  }
-
-  .work-card__title-link:hover .work-card__title,
-  .work-card__title-link:hover .work-card__arrow {
+  .work-card__title-link:hover {
     color: var(--accent-text);
   }
 
-  .work-card__meta {
-    margin-top: 3px;
-    font-size: 0.7857rem;
-    letter-spacing: 0.01em;
-    color: var(--muted);
-    line-height: 1.45;
-  }
-
-  .work-card__venue {
-    font-family: var(--font-sans);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    color: var(--ink);
-  }
-
-  .work-card__desc {
-    margin-top: 5px;
-    font-size: 0.857rem;
+  .work-card__authors {
+    margin-top: 6px;
+    font-size: 0.875rem;
     line-height: 1.55;
     color: var(--muted);
+  }
+
+  .work-card__authors strong {
+    font-weight: 600;
+    color: var(--ink);
   }
 
   @media (max-width: 559px) {
@@ -830,15 +854,16 @@ function formatDate(date: Date): string {
       gap: 20px;
     }
 
-    .work-grid {
-      gap: 18px;
+    .work-card {
+      grid-template-columns: 80px minmax(0, 1fr);
+      gap: 8px 12px;
     }
 
-    .work-card {
-      display: grid;
-      grid-template-columns: 136px minmax(0, 1fr);
-      gap: 12px;
-      align-items: start;
+    .work-card__meta {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      gap: 6px;
+      font-size: 0.8125rem;
     }
 
     .work-card__media {
@@ -850,24 +875,13 @@ function formatDate(date: Date): string {
       height: 32px;
     }
 
-    .work-card__body {
-      margin-top: 0;
-    }
-
     .work-card__title {
       font-size: 1rem;
-      line-height: 1.25;
+      line-height: 1.3;
     }
 
-    .work-card__meta {
-      margin-top: 2px;
-      font-size: 0.714rem;
-    }
-
-    .work-card__desc {
-      margin-top: 4px;
-      font-size: 0.8125rem;
-      line-height: 1.45;
+    .work-card__authors {
+      font-size: 0.75rem;
     }
   }
 
