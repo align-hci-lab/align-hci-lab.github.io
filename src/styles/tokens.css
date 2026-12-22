@@ -15,7 +15,7 @@
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Layout & measure */
-  --shell-max: 900px;
+  --shell-max: 1140px;
   --content-max: 760px;
   --article-max: 680px;
 

@@ -36,24 +36,24 @@ function formatDate(date: Date): string {
 ---
 
 <ShellLayout title="ALIGN Lab">
-  <!-- Hero -->
-  <section class="hero" aria-labelledby="hero-heading">
-    <h1 id="hero-heading" class="hero__title">
-      Aligning<br />
-      technology with<br />
-      <em>human experience</em><span class="hero__dot" aria-hidden="true">.</span>
-    </h1>
-    <p class="hero__lead">
-      We are an <strong>HCI</strong> and <strong>design</strong> research lab at <strong>Sungkyunkwan University</strong>, exploring how people and intelligent systems{' '}<strong>think</strong>, <strong>work</strong>, and <strong>live</strong> together.
-    </p>
-    <a href={withBase('/join')} class="action-link hero__recruit">
-      We’re recruiting students <span aria-hidden="true">→</span>
-    </a>
-  </section>
-
-  <!-- Lower grid: News, Research, Selected Work, one column -->
+  <!-- Hero beside News, then full-width Research and Selected Work -->
   <div class="lower-grid">
-    <!-- News: right under the hero. Older items fold behind "More". -->
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <h1 id="hero-heading" class="hero__title">
+        Aligning<br />
+        technology with<br />
+        <em>human experience</em><span class="hero__dot" aria-hidden="true">.</span>
+      </h1>
+      <p class="hero__lead">
+        We are an <strong>HCI</strong> and <strong>design</strong> research lab at <strong>Sungkyunkwan University</strong>, exploring how people and intelligent systems{' '}<strong>think</strong>, <strong>work</strong>, and <strong>live</strong> together.
+      </p>
+      <a href={withBase('/join')} class="action-link hero__recruit">
+        We’re recruiting students <span aria-hidden="true">→</span>
+      </a>
+    </section>
+
+    <!-- News: beside the hero. Older items fold behind "More". -->
     {verifiedNews.length > 0 && (
       <section class="news-section" aria-labelledby="news-heading">
         <div class="section__header">
@@ -383,24 +383,36 @@ function formatDate(date: Date): string {
   }
 
   .lower-grid {
-    margin-top: clamp(40px, 6vw, 64px);
     display: grid;
     gap: clamp(56px, 8vw, 72px);
   }
 
   @media (min-width: 920px) {
     .lower-grid {
-      gap: 44px;
+      grid-template-columns: minmax(0, 1fr) 420px;
+      align-items: start;
+      gap: 72px 56px;
     }
 
-    .research-section {
-      margin-top: 20px;
+    .hero {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .news-section {
+      grid-column: 2;
+      grid-row: 1;
+      padding-top: var(--space-4);
+    }
+
+    .research-section,
+    .work-section {
+      grid-column: 1 / -1;
     }
   }
 
   @media (max-width: 919px) {
     .lower-grid {
-      margin-top: clamp(36px, 7vw, 56px);
       gap: 36px;
     }
 
@@ -534,6 +546,20 @@ function formatDate(date: Date): string {
     }
   }
 
+  @media (min-width: 920px) {
+    .research-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px;
+    }
+
+    .research-row {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: var(--space-1);
+    }
+  }
+
   .research-row__num {
     font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
@@ -610,6 +636,12 @@ function formatDate(date: Date): string {
   @media (min-width: 640px) {
     .research-footer {
       padding-left: 68px;
+    }
+  }
+
+  @media (min-width: 920px) {
+    .research-footer {
+      padding-left: 0;
     }
   }
 
@@ -951,7 +983,7 @@ function formatDate(date: Date): string {
 
   @media (min-width: 640px) {
     .news-item {
-      grid-template-columns: 128px minmax(0, 1fr);
+      grid-template-columns: 88px minmax(0, 1fr);
       align-items: baseline;
       gap: var(--space-2);
     }
