@@ -70,8 +70,8 @@ export const PUBLICATIONS: Publication[] = [
       'Sung-In Kim',
       'Joonyoung Park',
       'Taewan Kim',
-      'Wooseok Seo',
-      'Tae Rim Kim',
+      'Woosuk Seo',
+      'Taerim Kim',
       'Won Chul Cha',
       'Hwajung Hong',
     ],
@@ -105,7 +105,7 @@ export const PUBLICATIONS: Publication[] = [
     authors: [
       'Taewan Kim',
       'Seolyeong Bae',
-      'Hyun AH Kim',
+      'Hyun Ah Kim',
       'Su-woo Lee',
       'Hwajung Hong',
       'Chanmo Yang',
@@ -163,7 +163,7 @@ export const PUBLICATIONS: Publication[] = [
     formatLabel: 'Full Paper',
     indexLabel: 'ESCI · Scopus',
     title:
-      'Promoting Self-Efficacy of Individuals with Autism in Practicing Social Skills in the Workplace Using Virtual Reality and Physiological Sensors: A Feasibility Study',
+      'Promoting Self-Efficacy of Individuals with Autism in Practicing Social Skills in the Workplace Using Virtual Reality and Physiological Sensors: Mixed Methods Study',
     authors: [
       'Sung-In Kim',
       'So-youn Jang',
@@ -195,7 +195,7 @@ export const PUBLICATIONS: Publication[] = [
     authors: [
       'Taewan Kim',
       'Haesoo Kim',
-      'Hayeon Lee',
+      'Ha Yeon Lee',
       'Hwarang Goh',
       'Shakhboz Abdigapporov',
       'Mingon Jeong',
@@ -233,13 +233,13 @@ export const PUBLICATIONS: Publication[] = [
     formatLabel: 'Full Paper',
     indexLabel: 'BKCSA - 3',
     title:
-      'The Workplace Playbook VR: Exploring the Design Space of Virtual Reality to Foster Understanding and Support of Autistic People in the Workplace',
+      'The Workplace Playbook VR: Exploring the Design Space of Virtual Reality to Foster Understanding of and Support for Autistic People',
     authors: [
       'Jennifer G. Kim',
       'Taewan Kim',
-      'Sungin Kim',
-      'Soyeon Jang',
-      'Stephanie Lee',
+      'Sung-In Kim',
+      'So-youn Jang',
+      'Eun Bin (Stephanie) Lee',
       'Heejung Yoo',
       'Kyungsik Han',
       'Hwajung Hong',
@@ -257,7 +257,7 @@ export const PUBLICATIONS: Publication[] = [
     formatLabel: 'Full Paper',
     indexLabel: 'BKCSA - 1',
     title:
-      'VISTA: Understanding Characteristics of Autistic People through a VR-based Interactive Social Skills Training System',
+      'VISTA: User-centered VR Training System for Effectively Deriving Characteristics of People with Autism Spectrum Disorder',
     authors: [
       'Bogoan Kim',
       'Dayoung Jeong',
@@ -284,7 +284,7 @@ export const PUBLICATIONS: Publication[] = [
     formatLabel: 'Full Paper',
     indexLabel: 'SCIE',
     title:
-      "Understanding University Students' Experiences, Perceptions, and Attitudes Toward Peers Displaying Mental Health-related Problems on Social Network Sites",
+      "Understanding University Students' Experiences, Perceptions, and Attitudes Toward Peers Displaying Mental Health–Related Problems on Social Networking Sites: Online Survey and Interview Study",
     authors: ['Taewan Kim', 'Hwajung Hong'],
     venue: 'JMIR Mental Health 2021',
     year: 2021,
@@ -333,7 +333,7 @@ export const PUBLICATIONS: Publication[] = [
     authors: [
       'Taewan Kim',
       'Seolyeong Bae',
-      'Hyun AH Kim',
+      'Hyun Ah Kim',
       'Su-woo Lee',
       'Hwajung Hong',
       'Chanmo Yang',
@@ -427,7 +427,8 @@ export const PUBLICATIONS: Publication[] = [
     category: 'workshop',
     venueType: 'extended-abstract',
     formatLabel: 'Extended Abstract',
-    title: 'Studying Students Experiencing Mental Health Problems',
+    title:
+      'Studying Students Experiencing Mental Health Problems through Surrounding Peers’ Points of View',
     authors: ['Taewan Kim', 'Hwajung Hong'],
     venue: 'CSCW 2018 Workshop',
     venueNote: 'Workshop on Conducting Research with Stigmatized Populations',
@@ -457,7 +458,7 @@ export const PUBLICATIONS: Publication[] = [
     formatLabel: 'Extended Abstract',
     title:
       'FamCom: A Communication Service Enhancing Conversation Quality Between Elders Residing in Care Hospital and Their Family Member',
-    authors: ['Mingu Kanng', 'Taewan Kim', 'Youngjae Kim', 'Junghwan Ahn'],
+    authors: ['Mingu Kang', 'Taewan Kim', 'Youngjae Kim', 'Junghwan Ahn'],
     venue: 'CHI 2015',
     venueNote: 'Student Design Competition',
     year: 2015,
