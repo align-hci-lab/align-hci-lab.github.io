@@ -105,7 +105,7 @@ export const PUBLICATIONS: Publication[] = [
     authors: [
       'Taewan Kim',
       'Seolyeong Bae',
-      'Hyun AH Kim',
+      'Hyun Ah Kim',
       'Su-woo Lee',
       'Hwajung Hong',
       'Chanmo Yang',
@@ -195,7 +195,7 @@ export const PUBLICATIONS: Publication[] = [
     authors: [
       'Taewan Kim',
       'Haesoo Kim',
-      'Hayeon Lee',
+      'Ha Yeon Lee',
       'Hwarang Goh',
       'Shakhboz Abdigapporov',
       'Mingon Jeong',
@@ -237,9 +237,9 @@ export const PUBLICATIONS: Publication[] = [
     authors: [
       'Jennifer G. Kim',
       'Taewan Kim',
-      'Sungin Kim',
-      'Soyeon Jang',
-      'Stephanie Lee',
+      'Sung-In Kim',
+      'So-youn Jang',
+      'Eun Bin (Stephanie) Lee',
       'Heejung Yoo',
       'Kyungsik Han',
       'Hwajung Hong',
@@ -333,7 +333,7 @@ export const PUBLICATIONS: Publication[] = [
     authors: [
       'Taewan Kim',
       'Seolyeong Bae',
-      'Hyun AH Kim',
+      'Hyun Ah Kim',
       'Su-woo Lee',
       'Hwajung Hong',
       'Chanmo Yang',
@@ -427,7 +427,8 @@ export const PUBLICATIONS: Publication[] = [
     category: 'workshop',
     venueType: 'extended-abstract',
     formatLabel: 'Extended Abstract',
-    title: 'Studying Students Experiencing Mental Health Problems',
+    title:
+      'Studying Students Experiencing Mental Health Problems through Surrounding Peers’ Points of View',
     authors: ['Taewan Kim', 'Hwajung Hong'],
     venue: 'CSCW 2018 Workshop',
     venueNote: 'Workshop on Conducting Research with Stigmatized Populations',
